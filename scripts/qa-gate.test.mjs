@@ -1,0 +1,284 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  checkRouting,
+  checkSeparation,
+  checkCoverage,
+  checkKnowledgeExpiry,
+  exportTestCasesToCsv,
+} from './qa-gate.mjs';
+
+const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+describe('QA Gate Enforcement Suite (GATE-01 .. GATE-12)', () => {
+  it('GATE-01: checkSeparation passes for distinct producer and qa-verifier sessions', () => {
+    const res = checkSeparation({
+      producerSession: 'sess-exec-101',
+      verifierSession: 'sess-verify-202',
+      producerAgent: 'qa-executor',
+      verifierAgent: 'qa-verifier',
+    });
+
+    assert.equal(res.ok, true);
+    assert.equal(res.code, 'OK');
+    assert.deepEqual(res.errors, []);
+  });
+
+  it('GATE-02: checkSeparation rejects SELF_REVIEW on same session, same agent, or non-verifier', () => {
+    const sameSession = checkSeparation({
+      producerSession: 'sess-shared-01',
+      verifierSession: 'sess-shared-01',
+      producerAgent: 'qa-executor',
+      verifierAgent: 'qa-verifier',
+    });
+    assert.equal(sameSession.ok, false);
+    assert.equal(sameSession.code, 'SELF_REVIEW');
+
+    const sameAgent = checkSeparation({
+      producerSession: 'sess-1',
+      verifierSession: 'sess-2',
+      producerAgent: 'qa-verifier',
+      verifierAgent: 'qa-verifier',
+    });
+    assert.equal(sameAgent.ok, false);
+    assert.equal(sameAgent.code, 'SELF_REVIEW');
+
+    const wrongVerifier = checkSeparation({
+      producerSession: 'sess-1',
+      verifierSession: 'sess-2',
+      producerAgent: 'qa-executor',
+      verifierAgent: 'qa-chief',
+    });
+    assert.equal(wrongVerifier.ok, false);
+    assert.equal(wrongVerifier.code, 'SELF_REVIEW');
+  });
+
+  it('GATE-03: checkCoverage computes exact ratios and allows READY when V === N > 0', () => {
+    const res = checkCoverage({
+      n: 20,
+      d: 20,
+      a: 14,
+      v: 20,
+      va: 14,
+      verdict: 'READY',
+    });
+
+    assert.equal(res.ok, true);
+    assert.equal(res.verdict, 'READY');
+    assert.equal(res.metrics.dOverN, '100.0%');
+    assert.equal(res.metrics.aOverN, '70.0%');
+    assert.equal(res.metrics.vOverN, '100.0%');
+    assert.equal(res.metrics.vaOverA, '100.0%');
+  });
+
+  it('GATE-04: checkCoverage blocks READY when V < N but allows BLOCKED / READY WITH RISKS', () => {
+    const blockedReady = checkCoverage({
+      n: 20,
+      d: 20,
+      a: 14,
+      v: 16,
+      va: 12,
+      verdict: 'READY',
+    });
+    assert.equal(blockedReady.ok, false);
+    assert.ok(blockedReady.errors.some((e) => e.includes('READY_BLOCKED')));
+
+    const honestBlocked = checkCoverage({
+      n: 20,
+      d: 20,
+      a: 14,
+      v: 16,
+      va: 12,
+      verdict: 'BLOCKED',
+    });
+    assert.equal(honestBlocked.ok, true);
+    assert.equal(honestBlocked.metrics.vOverN, '80.0%');
+    assert.equal(honestBlocked.metrics.vaOverA, '85.7%');
+  });
+
+  it('GATE-05: checkCoverage returns N/A (never 100%) on zero denominators and blocks READY when N === 0', () => {
+    const zeroScopeReady = checkCoverage({
+      n: 0,
+      d: 0,
+      a: 0,
+      v: 0,
+      va: 0,
+      verdict: 'READY',
+    });
+    assert.equal(zeroScopeReady.ok, false);
+    assert.equal(zeroScopeReady.metrics.dOverN, 'N/A');
+    assert.equal(zeroScopeReady.metrics.aOverN, 'N/A');
+    assert.equal(zeroScopeReady.metrics.vOverN, 'N/A');
+    assert.equal(zeroScopeReady.metrics.vaOverA, 'N/A');
+    assert.ok(zeroScopeReady.errors.some((e) => e.includes('READY_BLOCKED')));
+
+    const zeroAutoValid = checkCoverage({
+      n: 5,
+      d: 5,
+      a: 0,
+      v: 5,
+      va: 0,
+      verdict: 'READY',
+    });
+    assert.equal(zeroAutoValid.ok, true);
+    assert.equal(zeroAutoValid.metrics.vaOverA, 'N/A');
+  });
+
+  it('GATE-06: checkCoverage rejects mathematical invariant cheating (VA > A, VA > V, D > N)', () => {
+    const vaExceedsA = checkCoverage({ n: 10, d: 10, a: 4, v: 8, va: 5 });
+    assert.equal(vaExceedsA.ok, false);
+    assert.ok(vaExceedsA.errors.some((e) => e.includes('va (5)')));
+
+    const vaExceedsV = checkCoverage({ n: 10, d: 10, a: 8, v: 4, va: 5 });
+    assert.equal(vaExceedsV.ok, false);
+    assert.ok(vaExceedsV.errors.some((e) => e.includes('va <= v')));
+
+    const dExceedsN = checkCoverage({ n: 10, d: 12, a: 5, v: 5, va: 5 });
+    assert.equal(dExceedsN.ok, false);
+  });
+
+  it('GATE-07: checkKnowledgeExpiry passes when all KNOWLEDGE.md rows have valid unexpired ISO dates', () => {
+    const md = `# MiniShop Knowledge Base
+
+| ID | Module | Statement | Source | Verified Date | Re-verify Method | Expiry | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| \`K-001\` | Checkout | Voucher stacks max 1 promo + 1 free-ship | Ticket MS-182 | \`2026-04-01\` | Run promo API suite | \`2026-07-01\` | \`ACTIVE\` |
+| \`K-002\` | SupportBot | Vector index syncs every 6 hours | sync-kb.yaml | \`2026-05-01\` | Check cron config | \`2026-08-01\` | \`ACTIVE\` |
+`;
+
+    const res = checkKnowledgeExpiry(md, '2026-06-15');
+    assert.equal(res.ok, true);
+    assert.equal(res.checkedRows, 2);
+    assert.equal(res.valid.length, 2);
+    assert.equal(res.expired.length, 0);
+    assert.equal(res.missingOrInvalid.length, 0);
+  });
+
+  it('GATE-08: checkKnowledgeExpiry catches expired rows and missing or invalid ISO dates', () => {
+    const md = `# Wallet ABC Knowledge Base
+
+| ID | Module | Statement | Source | Verified Date | Re-verify Method | Expiry | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| \`K-010\` | Webhook | Backoff retries 5s/30s/120s | webhook.ts | \`2026-01-10\` | Inspect constant | \`2026-04-10\` | \`EXPIRED\` |
+| \`K-011\` | Gateway | Staging limit 60 req/min | gateway.yaml | \`2026-05-01\` | Check config | \`TBD\` | \`ACTIVE\` |
+| \`K-012\` | Ledger | Rounding uses Math.floor | ledger.ts | \`2026-05-01\` | Run unit tests | \`2026-02-30\` | \`ACTIVE\` |
+| \`K-013\` | SupportBot | Refund cap is 500k VND | policy.ts | \`2026-05-10\` | Run red-team check | \`2026-09-10\` | \`ACTIVE\` |
+`;
+
+    const res = checkKnowledgeExpiry(md, '2026-06-15');
+    assert.equal(res.ok, false);
+    assert.equal(res.checkedRows, 4);
+    assert.equal(res.valid.length, 1);
+    assert.equal(res.expired.length, 1);
+    assert.equal(res.expired[0].id, 'K-010');
+    assert.equal(res.missingOrInvalid.length, 2);
+    assert.deepEqual(
+      res.missingOrInvalid.map((r) => r.id),
+      ['K-011', 'K-012'],
+    );
+  });
+
+  it('GATE-09: checkRouting catches broken routing config (canVerifyOwnWork=true, missing stages/charter/skill)', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-gate-fixture-'));
+    try {
+      fs.mkdirSync(path.join(tmpDir, 'config'), { recursive: true });
+      fs.writeFileSync(
+        path.join(tmpDir, 'config', 'agent-routing.json'),
+        JSON.stringify({
+          agents: {
+            'qa-executor': {
+              charter: './agents/missing.md',
+              canVerifyOwnWork: true,
+              skills: ['nonexistent-skill'],
+            },
+          },
+          stages: {
+            '01-analyze-and-design': {
+              primary: 'qa-executor',
+              writer: 'ghost-agent',
+              reviewers: ['ghost-reviewer'],
+            },
+          },
+        }),
+      );
+
+      const res = checkRouting(tmpDir);
+      assert.equal(res.ok, false);
+      assert.ok(res.errors.some((e) => e.includes('canVerifyOwnWork === false')));
+      assert.ok(res.errors.some((e) => e.includes('charter file not found')));
+      assert.ok(res.errors.some((e) => e.includes('nonexistent-skill')));
+      assert.ok(res.errors.some((e) => e.includes('Missing canonical stage "02-execute-and-audit"')));
+      assert.ok(res.errors.some((e) => e.includes('unknown writer agent "ghost-agent"')));
+      assert.ok(res.errors.some((e) => e.includes('unknown reviewer agent "ghost-reviewer"')));
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('GATE-10: checkRouting validates the live testing-with-ai kit directory', () => {
+    const res = checkRouting(KIT_ROOT);
+    assert.equal(
+      res.ok,
+      true,
+      `Live checkRouting failed:\n${res.errors.join('\n')}`,
+    );
+    assert.equal(res.summary.agentCount, 5);
+    assert.equal(res.summary.stageCount, 4);
+    assert.ok(res.summary.skillCount >= 12, `Expected >= 12 verified skills, got ${res.summary.skillCount}`);
+  });
+
+  it('GATE-11: exportTestCasesToCsv outputs UTF-8 BOM CSV with Vietnamese text and RFC-4180 quoting', () => {
+    const md = `# Stage 01 Plan & Cases (MiniShop)
+
+## Test Cases
+
+| TC-ID | Trace | Priority | Scenario | Expected Result & Oracle |
+| :--- | :--- | :--- | :--- | :--- |
+| \`TC-001\` | \`A1\` | \`P1\` | Áp mã giảm giá 10%, đơn hàng 200,000 VND | API trả 200 OK, "discount_amount" = 20,000; DB khớp ledger |
+| \`TC-002\` | \`A2\` | \`P1\` | Đơn 199,999 VND (dưới ngưỡng tối thiểu) | API trả 422; giỏ hàng không thay đổi |
+`;
+
+    const res = exportTestCasesToCsv(md);
+    assert.equal(res.ok, true);
+    assert.equal(res.rowCount, 2);
+    assert.equal(res.csv.startsWith('\uFEFF'), true, 'CSV must start with UTF-8 BOM');
+
+    const body = res.csv.slice(1);
+    const lines = body.trimEnd().split('\r\n');
+    assert.equal(lines.length, 3);
+    assert.equal(lines[0], 'TC-ID,Trace,Priority,Scenario,Expected Result & Oracle');
+    assert.equal(
+      lines[1],
+      'TC-001,A1,P1,"Áp mã giảm giá 10%, đơn hàng 200,000 VND","API trả 200 OK, ""discount_amount"" = 20,000; DB khớp ledger"',
+    );
+    assert.equal(
+      lines[2],
+      'TC-002,A2,P1,"Đơn 199,999 VND (dưới ngưỡng tối thiểu)",API trả 422; giỏ hàng không thay đổi',
+    );
+  });
+
+  it('GATE-12: exportTestCasesToCsv neutralizes CSV formula injection (=, +, -, @) and rejects missing table', () => {
+    const md = `| Case ID | Input Payload | Owner | Notes |
+| :--- | :--- | :--- | :--- |
+| \`TC-SEC-01\` | \`=SUM(A1:A2)\` | @qa-team | +84901234567 |
+| \`TC-SEC-02\` | -500 | qa-executor | Normal value |
+`;
+
+    const res = exportTestCasesToCsv(md);
+    assert.equal(res.ok, true);
+    assert.equal(res.rowCount, 2);
+
+    const lines = res.csv.slice(1).trimEnd().split('\r\n');
+    assert.equal(lines[1], "TC-SEC-01,'=SUM(A1:A2),'@qa-team,'+84901234567");
+    assert.equal(lines[2], "TC-SEC-02,'-500,qa-executor,Normal value");
+
+    const noTable = exportTestCasesToCsv('# Plan without any test case table\n\nJust notes.');
+    assert.equal(noTable.ok, false);
+    assert.ok(noTable.errors.length > 0);
+  });
+});

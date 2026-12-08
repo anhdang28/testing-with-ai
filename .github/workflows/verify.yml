@@ -1,0 +1,32 @@
+name: Verify & Test QA Agent Kit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run repository validator and QA Gate unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm test
+          node scripts/qa-gate.mjs check-routing
+          node scripts/qa-gate.mjs check-knowledge workspace-template/KNOWLEDGE.md --date 2026-04-01
+          ! node scripts/qa-gate.mjs check-knowledge workspace-template/KNOWLEDGE.md --date 2026-04-20

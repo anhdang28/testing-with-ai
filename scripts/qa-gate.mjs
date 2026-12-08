@@ -1,0 +1,796 @@
+#!/usr/bin/env node
+/**
+ * Executable QA Gate CLI for the 02-qa-skills-and-agents kit.
+ * Enforces routing integrity, producer/verifier separation of duties,
+ * honest coverage invariants (D/N, A/N, V/N, VA/A), and KNOWLEDGE.md expiry.
+ *
+ * Uses Node.js 22+ built-in modules only (zero external npm dependencies).
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+import { fileURLToPath } from 'node:url';
+
+export const CANONICAL_STAGES = Object.freeze([
+  '01-analyze-and-design',
+  '02-execute-and-audit',
+  '03-verify-and-report',
+  '04-debrief',
+]);
+
+export const ALLOWED_VERDICTS = Object.freeze([
+  'READY',
+  'READY WITH RISKS',
+  'NOT READY',
+  'BLOCKED',
+  'PASS',
+  'PARTIAL',
+  'FAIL',
+]);
+
+const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Checks whether a string is a valid calendar ISO date (YYYY-MM-DD).
+ * @param {string} value
+ * @returns {boolean}
+ */
+export function isValidIsoDate(value) {
+  if (typeof value !== 'string') return false;
+  const match = ISO_DATE_RE.exec(value.trim());
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+/**
+ * Validates that Markdown content begins with YAML frontmatter containing
+ * non-empty `name` and `description` fields.
+ * @param {string} markdown
+ * @returns {{ valid: boolean, reason?: string }}
+ */
+export function validateYamlFrontmatter(markdown) {
+  if (typeof markdown !== 'string' || markdown.length === 0) {
+    return { valid: false, reason: 'File is empty' };
+  }
+  const normalized = markdown.replace(/\r\n/g, '\n');
+  if (!normalized.startsWith('---\n')) {
+    return { valid: false, reason: 'Missing opening YAML frontmatter delimiter (---)' };
+  }
+  const closingIndex = normalized.indexOf('\n---', 4);
+  if (closingIndex === -1) {
+    return { valid: false, reason: 'Missing closing YAML frontmatter delimiter (---)' };
+  }
+  const block = normalized.slice(4, closingIndex);
+  const hasName = /^name:\s*\S+/m.test(block);
+  const hasDescription = /^description:\s*\S+/m.test(block);
+  if (!hasName) {
+    return { valid: false, reason: 'YAML frontmatter is missing non-empty "name" field' };
+  }
+  if (!hasDescription) {
+    return { valid: false, reason: 'YAML frontmatter is missing non-empty "description" field' };
+  }
+  return { valid: true };
+}
+
+/**
+ * Gate 1: Validates config/agent-routing.json, agent charters, skills,
+ * separation flags (canVerifyOwnWork === false), and canonical 4-stage pipeline.
+ * @param {string} [kitRoot]
+ */
+export function checkRouting(kitRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')) {
+  const resolvedRoot = path.resolve(kitRoot);
+  const routingPath = path.join(resolvedRoot, 'config', 'agent-routing.json');
+  const errors = [];
+  const checkedSkills = new Set();
+
+  if (!fs.existsSync(routingPath)) {
+    return {
+      ok: false,
+      errors: [`Routing config not found: ${routingPath}`],
+      summary: { kitRoot: resolvedRoot, agentCount: 0, stageCount: 0, skillCount: 0 },
+    };
+  }
+
+  let config;
+  try {
+    config = JSON.parse(fs.readFileSync(routingPath, 'utf8'));
+  } catch (err) {
+    return {
+      ok: false,
+      errors: [`Invalid JSON in ${routingPath}: ${err.message}`],
+      summary: { kitRoot: resolvedRoot, agentCount: 0, stageCount: 0, skillCount: 0 },
+    };
+  }
+
+  const agents = config?.agents;
+  if (!agents || typeof agents !== 'object' || Array.isArray(agents) || Object.keys(agents).length === 0) {
+    errors.push('config.agents must be a non-empty object.');
+  }
+
+  const agentIds = agents && typeof agents === 'object' ? Object.keys(agents) : [];
+  const agentSet = new Set(agentIds);
+
+  const verifySkill = (skillName, contextLabel) => {
+    if (typeof skillName !== 'string' || skillName.trim().length === 0) {
+      errors.push(`${contextLabel}: skill name must be a non-empty string.`);
+      return;
+    }
+    const skillFile = path.join(resolvedRoot, 'skills', skillName, 'SKILL.md');
+    if (!fs.existsSync(skillFile)) {
+      errors.push(`${contextLabel}: referenced skill "${skillName}" is missing ${path.relative(resolvedRoot, skillFile)}.`);
+      return;
+    }
+    if (!checkedSkills.has(skillName)) {
+      const fm = validateYamlFrontmatter(fs.readFileSync(skillFile, 'utf8'));
+      if (!fm.valid) {
+        errors.push(`Skill "${skillName}" has invalid SKILL.md frontmatter: ${fm.reason}.`);
+      }
+      checkedSkills.add(skillName);
+    }
+  };
+
+  for (const agentId of agentIds) {
+    const agent = agents[agentId];
+    if (!agent || typeof agent !== 'object') {
+      errors.push(`Agent "${agentId}" must be an object.`);
+      continue;
+    }
+
+    if (agent.canVerifyOwnWork !== false) {
+      errors.push(`Agent "${agentId}" must set canVerifyOwnWork === false (found: ${JSON.stringify(agent.canVerifyOwnWork)}).`);
+    }
+
+    if (typeof agent.charter !== 'string' || agent.charter.trim().length === 0) {
+      errors.push(`Agent "${agentId}" is missing a valid "charter" path.`);
+    } else {
+      const charterPath = path.resolve(resolvedRoot, agent.charter);
+      if (!fs.existsSync(charterPath)) {
+        errors.push(`Agent "${agentId}" charter file not found: ${agent.charter}.`);
+      } else {
+        const fm = validateYamlFrontmatter(fs.readFileSync(charterPath, 'utf8'));
+        if (!fm.valid) {
+          errors.push(`Agent "${agentId}" charter "${agent.charter}" has invalid YAML frontmatter: ${fm.reason}.`);
+        }
+      }
+    }
+
+    if (Array.isArray(agent.skills)) {
+      for (const skill of agent.skills) {
+        verifySkill(skill, `Agent "${agentId}"`);
+      }
+    } else {
+      errors.push(`Agent "${agentId}" must declare a "skills" array.`);
+    }
+  }
+
+  const stages = config?.stages;
+  if (!stages || typeof stages !== 'object' || Array.isArray(stages)) {
+    errors.push('config.stages must be an object.');
+  } else {
+    for (const requiredStage of CANONICAL_STAGES) {
+      if (!(requiredStage in stages)) {
+        errors.push(`Missing canonical stage "${requiredStage}" in config.stages.`);
+      }
+    }
+
+    for (const [stageId, stage] of Object.entries(stages)) {
+      if (!stage || typeof stage !== 'object') {
+        errors.push(`Stage "${stageId}" must be an object.`);
+        continue;
+      }
+
+      if (typeof stage.primary !== 'string' || !agentSet.has(stage.primary)) {
+        errors.push(`Stage "${stageId}" has invalid primary agent "${stage.primary}".`);
+      }
+
+      if (typeof stage.writer === 'string' && stage.writer.trim().length > 0) {
+        const writerAgents = stage.writer.includes('-then-')
+          ? stage.writer.split('-then-').map((s) => s.trim()).filter(Boolean)
+          : [stage.writer.trim()];
+        if (writerAgents.length === 0) {
+          errors.push(`Stage "${stageId}" has empty "writer" value.`);
+        } else {
+          for (const writerId of writerAgents) {
+            if (!agentSet.has(writerId)) {
+              errors.push(`Stage "${stageId}" has unknown writer agent "${writerId}".`);
+            }
+          }
+        }
+      } else if (Array.isArray(stage.writer) && stage.writer.length > 0) {
+        for (const writerId of stage.writer) {
+          if (typeof writerId !== 'string' || !agentSet.has(writerId)) {
+            errors.push(`Stage "${stageId}" has unknown writer agent "${writerId}".`);
+          }
+        }
+      } else {
+        errors.push(`Stage "${stageId}" must declare a valid "writer" agent (string or non-empty array).`);
+      }
+
+      if (stage.owner !== undefined && (typeof stage.owner !== 'string' || !agentSet.has(stage.owner))) {
+        errors.push(`Stage "${stageId}" has unknown owner agent "${stage.owner}".`);
+      }
+
+      if (!Array.isArray(stage.reviewers)) {
+        errors.push(`Stage "${stageId}" must declare a "reviewers" array.`);
+      } else {
+        for (const reviewerId of stage.reviewers) {
+          if (typeof reviewerId !== 'string' || !agentSet.has(reviewerId)) {
+            errors.push(`Stage "${stageId}" has unknown reviewer agent "${reviewerId}".`);
+          }
+        }
+      }
+
+      if (Array.isArray(stage.conditional)) {
+        for (const item of stage.conditional) {
+          const condAgent = typeof item === 'string' ? item : item?.agent;
+          if (typeof condAgent !== 'string' || !agentSet.has(condAgent)) {
+            errors.push(`Stage "${stageId}" has unknown conditional agent "${condAgent}".`);
+          }
+        }
+      }
+
+      if (Array.isArray(stage.skills)) {
+        for (const skill of stage.skills) {
+          verifySkill(skill, `Stage "${stageId}"`);
+        }
+      }
+    }
+  }
+
+  if (config?.skills && typeof config.skills === 'object' && !Array.isArray(config.skills)) {
+    for (const [skillName, relPath] of Object.entries(config.skills)) {
+      const skillPath = path.resolve(resolvedRoot, String(relPath));
+      if (!fs.existsSync(skillPath)) {
+        errors.push(`config.skills["${skillName}"] target not found: ${relPath}.`);
+      } else {
+        verifySkill(skillName, 'config.skills');
+      }
+    }
+  }
+
+  if (config?.modes && typeof config.modes === 'object' && !Array.isArray(config.modes) && stages) {
+    for (const [modeName, modeCfg] of Object.entries(config.modes)) {
+      if (Array.isArray(modeCfg?.stages)) {
+        for (const stageId of modeCfg.stages) {
+          if (!(stageId in stages)) {
+            errors.push(`Mode "${modeName}" references unknown stage "${stageId}".`);
+          }
+        }
+      }
+      if (Array.isArray(modeCfg?.agents)) {
+        for (const agentId of modeCfg.agents) {
+          if (!agentSet.has(agentId)) {
+            errors.push(`Mode "${modeName}" references unknown agent "${agentId}".`);
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    summary: {
+      kitRoot: resolvedRoot,
+      agentCount: agentIds.length,
+      stageCount: stages && typeof stages === 'object' ? Object.keys(stages).length : 0,
+      skillCount: checkedSkills.size,
+    },
+  };
+}
+
+/**
+ * Gate 2: Enforces strict separation between producer and independent verifier.
+ * Rejects SELF_REVIEW when sessions match, agents match, or verifier !== "qa-verifier".
+ * @param {{ producerSession: string, verifierSession: string, producerAgent: string, verifierAgent: string }} params
+ */
+export function checkSeparation({ producerSession, verifierSession, producerAgent, verifierAgent } = {}) {
+  const errors = [];
+  const pSession = typeof producerSession === 'string' ? producerSession.trim() : '';
+  const vSession = typeof verifierSession === 'string' ? verifierSession.trim() : '';
+  const pAgent = typeof producerAgent === 'string' ? producerAgent.trim() : '';
+  const vAgent = typeof verifierAgent === 'string' ? verifierAgent.trim() : '';
+
+  if (!pSession) errors.push('producerSession is required.');
+  if (!vSession) errors.push('verifierSession is required.');
+  if (!pAgent) errors.push('producerAgent is required.');
+  if (!vAgent) errors.push('verifierAgent is required.');
+
+  if (errors.length > 0) {
+    return {
+      ok: false,
+      code: 'INVALID_INPUT',
+      errors,
+      details: { producerSession: pSession, verifierSession: vSession, producerAgent: pAgent, verifierAgent: vAgent },
+    };
+  }
+
+  if (pSession === vSession) {
+    errors.push(`SELF_REVIEW: producerSession ("${pSession}") and verifierSession ("${vSession}") must be distinct sessions.`);
+  }
+  if (pAgent === vAgent) {
+    errors.push(`SELF_REVIEW: producerAgent ("${pAgent}") and verifierAgent ("${vAgent}") cannot be the same agent.`);
+  }
+  if (vAgent !== 'qa-verifier') {
+    errors.push(`SELF_REVIEW: verifierAgent must be "qa-verifier" (got "${vAgent}").`);
+  }
+
+  return {
+    ok: errors.length === 0,
+    code: errors.length === 0 ? 'OK' : 'SELF_REVIEW',
+    errors,
+    details: { producerSession: pSession, verifierSession: vSession, producerAgent: pAgent, verifierAgent: vAgent },
+  };
+}
+
+function formatPercentage(numerator, denominator) {
+  if (denominator === 0) return 'N/A';
+  return `${((numerator / denominator) * 100).toFixed(1)}%`;
+}
+
+/**
+ * Gate 3: Validates honest coverage metrics (D/N, A/N, V/N, VA/A) and blocks
+ * READY verdict when V < N or N === 0. Never returns "100%" for zero denominators.
+ * @param {{ n: number, d: number, a: number, v: number, va: number, verdict?: string }} params
+ */
+export function checkCoverage({ n, d, a, v, va, verdict } = {}) {
+  const errors = [];
+  const counts = { n, d, a, v, va };
+
+  for (const [key, val] of Object.entries(counts)) {
+    if (typeof val !== 'number' || !Number.isInteger(val)) {
+      errors.push(`Metric "${key}" must be an integer (got ${JSON.stringify(val)}).`);
+    }
+  }
+
+  if (errors.length === 0) {
+    if (n < 0) errors.push(`Invariant violated: n (${n}) must be >= 0.`);
+    if (d < 0 || d > n) errors.push(`Invariant violated: d (${d}) must satisfy 0 <= d <= n (${n}).`);
+    if (a < 0 || a > n) errors.push(`Invariant violated: a (${a}) must satisfy 0 <= a <= n (${n}).`);
+    if (v < 0 || v > n) errors.push(`Invariant violated: v (${v}) must satisfy 0 <= v <= n (${n}).`);
+    if (va < 0 || va > a) errors.push(`Invariant violated: va (${va}) must satisfy 0 <= va <= a (${a}).`);
+    if (va > v) errors.push(`Invariant violated: va (${va}) must satisfy va <= v (${v}).`);
+  }
+
+  const metrics =
+    errors.length === 0
+      ? {
+          n,
+          d,
+          a,
+          v,
+          va,
+          dOverN: formatPercentage(d, n),
+          aOverN: formatPercentage(a, n),
+          vOverN: formatPercentage(v, n),
+          vaOverA: formatPercentage(va, a),
+        }
+      : null;
+
+  let normalizedVerdict = null;
+  if (verdict !== undefined && verdict !== null && String(verdict).trim() !== '') {
+    normalizedVerdict = String(verdict).trim().toUpperCase();
+    if (!ALLOWED_VERDICTS.includes(normalizedVerdict)) {
+      errors.push(`Invalid verdict "${verdict}". Allowed: ${ALLOWED_VERDICTS.join(', ')}.`);
+    } else if ((normalizedVerdict === 'READY' || normalizedVerdict === 'PASS') && metrics !== null) {
+      if (n === 0) {
+        errors.push(`READY_BLOCKED: Cannot issue ${normalizedVerdict} verdict when N === 0 (no scoped test cases verified).`);
+      } else if (v < n) {
+        errors.push(`READY_BLOCKED: Cannot issue ${normalizedVerdict} verdict when V (${v}) < N (${n}) (V/N = ${metrics.vOverN}).`);
+      }
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    verdict: normalizedVerdict,
+    metrics,
+  };
+}
+
+function splitMarkdownRow(line) {
+  let trimmed = line.trim();
+  if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+  if (trimmed.endsWith('|') && !trimmed.endsWith('\\|')) trimmed = trimmed.slice(0, -1);
+
+  const cells = [];
+  let current = '';
+  for (let i = 0; i < trimmed.length; i++) {
+    if (trimmed[i] === '\\' && trimmed[i + 1] === '|') {
+      current += '|';
+      i++;
+    } else if (trimmed[i] === '|') {
+      cells.push(current.trim());
+      current = '';
+    } else {
+      current += trimmed[i];
+    }
+  }
+  cells.push(current.trim());
+  return cells;
+}
+
+function isSeparatorRow(cells) {
+  return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+}
+
+function cleanCellValue(cell) {
+  return (cell ?? '').trim().replace(/^`+|`+$/g, '').replace(/^\*\*|\*\*$/g, '').trim();
+}
+
+/**
+ * Gate 4: Parses Markdown tables with an "Expiry" column in KNOWLEDGE.md,
+ * flagging expired rows (expiry < referenceDate) and missing/invalid ISO dates.
+ * @param {string} markdownContent
+ * @param {string} [referenceDateIso]
+ */
+export function checkKnowledgeExpiry(markdownContent, referenceDateIso = new Date().toISOString().slice(0, 10)) {
+  const errors = [];
+  const valid = [];
+  const expired = [];
+  const missingOrInvalid = [];
+
+  if (!isValidIsoDate(referenceDateIso)) {
+    return {
+      ok: false,
+      referenceDate: referenceDateIso,
+      checkedRows: 0,
+      valid,
+      expired,
+      missingOrInvalid,
+      errors: [`Invalid referenceDateIso "${referenceDateIso}". Expected valid YYYY-MM-DD.`],
+    };
+  }
+
+  if (typeof markdownContent !== 'string' || markdownContent.trim().length === 0) {
+    return {
+      ok: false,
+      referenceDate: referenceDateIso,
+      checkedRows: 0,
+      valid,
+      expired,
+      missingOrInvalid,
+      errors: ['KNOWLEDGE.md content is empty.'],
+    };
+  }
+
+  const lines = markdownContent.replace(/\r\n/g, '\n').split('\n');
+  let foundExpiryTable = false;
+  let checkedRows = 0;
+
+  for (let i = 0; i < lines.length - 1; i++) {
+    const headerLine = lines[i].trim();
+    const sepLine = lines[i + 1].trim();
+    if (!headerLine.includes('|') || !sepLine.includes('|')) continue;
+
+    const headers = splitMarkdownRow(headerLine).map(cleanCellValue);
+    const sepCells = splitMarkdownRow(sepLine);
+    if (!isSeparatorRow(sepCells)) continue;
+
+    const expiryCol = headers.findIndex((h) => /^expiry(\s+date)?$/i.test(h));
+    if (expiryCol === -1) continue;
+
+    foundExpiryTable = true;
+    const idCol = headers.findIndex((h) => /^id$/i.test(h));
+    const statusCol = headers.findIndex((h) => /^status$/i.test(h));
+
+    let rowIdx = i + 2;
+    while (rowIdx < lines.length) {
+      const rawLine = lines[rowIdx].trim();
+      if (!rawLine || !rawLine.includes('|')) break;
+
+      const cells = splitMarkdownRow(rawLine);
+      if (isSeparatorRow(cells)) {
+        rowIdx++;
+        continue;
+      }
+
+      checkedRows++;
+      const id = cleanCellValue(cells[idCol >= 0 ? idCol : 0]) || `row-${rowIdx + 1}`;
+      const status = statusCol >= 0 ? cleanCellValue(cells[statusCol]) : '';
+      const expiryRaw = cleanCellValue(cells[expiryCol]);
+      const entry = { id, line: rowIdx + 1, expiry: expiryRaw, status };
+
+      if (!isValidIsoDate(expiryRaw)) {
+        missingOrInvalid.push(entry);
+        errors.push(`Row "${id}" (line ${rowIdx + 1}) is missing a valid ISO Expiry date (YYYY-MM-DD); found "${expiryRaw}".`);
+      } else if (expiryRaw < referenceDateIso) {
+        expired.push(entry);
+        errors.push(`Row "${id}" (line ${rowIdx + 1}) EXPIRED on ${expiryRaw} (reference date: ${referenceDateIso}).`);
+      } else {
+        valid.push(entry);
+      }
+
+      rowIdx++;
+    }
+
+    i = rowIdx - 1;
+  }
+
+  if (!foundExpiryTable) {
+    errors.push('No Markdown table with an "Expiry" column was found.');
+  }
+
+  return {
+    ok: errors.length === 0,
+    referenceDate: referenceDateIso,
+    checkedRows,
+    valid,
+    expired,
+    missingOrInvalid,
+    errors,
+  };
+}
+
+const FORMULA_TRIGGER_RE = /^[\t\r]*[=+\-@]/;
+
+function sanitizeCsvCell(rawCell) {
+  let text = String(rawCell ?? '').trim();
+  if (/^`[^`]+`$/.test(text)) {
+    text = text.slice(1, -1).trim();
+  }
+  if (FORMULA_TRIGGER_RE.test(text)) {
+    text = `'${text}`;
+  }
+  if (/[",\r\n]/.test(text)) {
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+  return text;
+}
+
+/**
+ * Gate 5 / Utility: Extracts the Markdown Test Cases table into an
+ * Excel / Google Sheets-ready UTF-8 BOM CSV with RFC-4180 quoting and
+ * CSV formula-injection neutralization (=, +, -, @ prefixed with ').
+ * @param {string} markdownContent
+ */
+export function exportTestCasesToCsv(markdownContent) {
+  if (typeof markdownContent !== 'string' || markdownContent.trim().length === 0) {
+    return {
+      ok: false,
+      errors: ['Markdown content is empty.'],
+      headers: [],
+      rowCount: 0,
+      csv: '',
+    };
+  }
+
+  const lines = markdownContent.replace(/\r\n/g, '\n').split('\n');
+  const tables = [];
+
+  for (let i = 0; i < lines.length - 1; i++) {
+    const headerLine = lines[i].trim();
+    const sepLine = lines[i + 1].trim();
+    if (!headerLine.includes('|') || !sepLine.includes('|')) continue;
+
+    const rawHeaders = splitMarkdownRow(headerLine);
+    const sepCells = splitMarkdownRow(sepLine);
+    if (!isSeparatorRow(sepCells)) continue;
+
+    const headers = rawHeaders.map((h) => cleanCellValue(h));
+    const rows = [];
+    let rowIdx = i + 2;
+    while (rowIdx < lines.length) {
+      const rawLine = lines[rowIdx].trim();
+      if (!rawLine || !rawLine.includes('|')) break;
+      const cells = splitMarkdownRow(rawLine);
+      if (!isSeparatorRow(cells)) {
+        const padded = headers.map((_, colIdx) => cells[colIdx] ?? '');
+        rows.push(padded);
+      }
+      rowIdx++;
+    }
+
+    tables.push({ headers, rows });
+    i = rowIdx - 1;
+  }
+
+  const isTcTable = (t) =>
+    t.headers.some((h) => /^(tc[\s_-]*id|case[\s_-]*id|test[\s_-]*case[\s_-]*id)$/i.test(h));
+  const isFallbackTcTable = (t) =>
+    t.headers.some((h) => /^id$/i.test(h)) &&
+    t.headers.some((h) => /(expected|scenario|priority|oracle|steps|title)/i.test(h));
+
+  let matchedTables = tables.filter(isTcTable);
+  if (matchedTables.length === 0) {
+    matchedTables = tables.filter(isFallbackTcTable);
+  }
+
+  if (matchedTables.length === 0) {
+    return {
+      ok: false,
+      errors: [
+        'No Markdown Test Cases table found (expected a table with a "TC-ID", "Case ID", or "Test Case ID" column).',
+      ],
+      headers: [],
+      rowCount: 0,
+      csv: '',
+    };
+  }
+
+  const primaryHeaders = matchedTables[0].headers;
+  const allRows = [];
+  for (const tbl of matchedTables) {
+    if (tbl.headers.length === primaryHeaders.length) {
+      allRows.push(...tbl.rows);
+    }
+  }
+
+  const csvLines = [
+    primaryHeaders.map(sanitizeCsvCell).join(','),
+    ...allRows.map((row) => row.map(sanitizeCsvCell).join(',')),
+  ];
+
+  return {
+    ok: true,
+    errors: [],
+    headers: primaryHeaders,
+    rowCount: allRows.length,
+    csv: `\uFEFF${csvLines.join('\r\n')}\r\n`,
+  };
+}
+
+function parseFlags(args) {
+  const flags = {};
+  const positionals = [];
+  for (let i = 0; i < args.length; i++) {
+    const token = args[i];
+    if (token.startsWith('--')) {
+      const eqIdx = token.indexOf('=');
+      if (eqIdx !== -1) {
+        flags[token.slice(2, eqIdx)] = token.slice(eqIdx + 1);
+      } else if (i + 1 < args.length && !args[i + 1].startsWith('--')) {
+        flags[token.slice(2)] = args[++i];
+      } else {
+        flags[token.slice(2)] = true;
+      }
+    } else {
+      positionals.push(token);
+    }
+  }
+  return { flags, positionals };
+}
+
+function parseOptionalInt(raw) {
+  if (raw === undefined || raw === null || raw === '') return undefined;
+  const num = Number(raw);
+  return Number.isInteger(num) ? num : raw;
+}
+
+function printUsage() {
+  console.log(`Usage: node scripts/qa-gate.mjs <subcommand> [options]
+
+Subcommands:
+  check-routing [kitRoot]
+      Validate config/agent-routing.json, charters, skills, canVerifyOwnWork, and 4 stages.
+
+  check-separation --producer-session <id> --verifier-session <id> --producer-agent <name> --verifier-agent <name>
+      Enforce producer vs independent verifier (qa-verifier) separation of duties.
+
+  check-coverage --n <int> --d <int> --a <int> --v <int> --va <int> [--verdict <READY|READY WITH RISKS|NOT READY|BLOCKED>]
+      Validate honest coverage invariants (D/N, A/N, V/N, VA/A) and block READY when V < N or N === 0.
+
+  check-knowledge <filePath> [--date YYYY-MM-DD]
+      Check KNOWLEDGE.md tables for expired or missing/invalid ISO Expiry dates.
+
+  export-csv <input.md> [output.csv]
+      Export the Markdown Test Cases table to an Excel/Google Sheets-ready UTF-8 BOM CSV
+      with RFC-4180 quoting and CSV formula-injection neutralization.`);
+}
+
+export function runCli(argv = process.argv.slice(2)) {
+  const [subcommand, ...rest] = argv;
+  if (!subcommand || subcommand === '--help' || subcommand === '-h') {
+    printUsage();
+    return 0;
+  }
+
+  const { flags, positionals } = parseFlags(rest);
+  let result;
+
+  switch (subcommand) {
+    case 'check-routing': {
+      const kitRoot = positionals[0] || flags['kit-root'];
+      result = checkRouting(kitRoot);
+      break;
+    }
+    case 'check-separation': {
+      result = checkSeparation({
+        producerSession: flags['producer-session'],
+        verifierSession: flags['verifier-session'],
+        producerAgent: flags['producer-agent'],
+        verifierAgent: flags['verifier-agent'],
+      });
+      break;
+    }
+    case 'check-coverage': {
+      result = checkCoverage({
+        n: parseOptionalInt(flags.n),
+        d: parseOptionalInt(flags.d),
+        a: parseOptionalInt(flags.a),
+        v: parseOptionalInt(flags.v),
+        va: parseOptionalInt(flags.va),
+        verdict: flags.verdict,
+      });
+      break;
+    }
+    case 'check-knowledge': {
+      const targetFile = positionals[0] || flags.file;
+      if (!targetFile) {
+        console.error('Error: check-knowledge requires a <filePath> argument.');
+        return 2;
+      }
+      const absPath = path.resolve(targetFile);
+      if (!fs.existsSync(absPath)) {
+        console.error(`Error: file not found: ${absPath}`);
+        return 2;
+      }
+      const content = fs.readFileSync(absPath, 'utf8');
+      result = checkKnowledgeExpiry(content, flags.date);
+      break;
+    }
+    case 'export-csv': {
+      const inputFile = positionals[0] || flags.input;
+      const outputFile = positionals[1] || flags.output || flags.out;
+      if (!inputFile) {
+        console.error('Error: export-csv requires an <input.md> argument.');
+        return 2;
+      }
+      const absInput = path.resolve(inputFile);
+      if (!fs.existsSync(absInput)) {
+        console.error(`Error: input file not found: ${absInput}`);
+        return 2;
+      }
+      const mdContent = fs.readFileSync(absInput, 'utf8');
+      const exported = exportTestCasesToCsv(mdContent);
+      if (!exported.ok) {
+        console.log(JSON.stringify(exported, null, 2));
+        return 1;
+      }
+      if (outputFile) {
+        const absOutput = path.resolve(outputFile);
+        fs.mkdirSync(path.dirname(absOutput), { recursive: true });
+        fs.writeFileSync(absOutput, exported.csv, 'utf8');
+        console.log(
+          JSON.stringify(
+            {
+              ok: true,
+              input: absInput,
+              output: absOutput,
+              rowCount: exported.rowCount,
+              headers: exported.headers,
+              utf8Bom: true,
+            },
+            null,
+            2,
+          ),
+        );
+      } else {
+        process.stdout.write(exported.csv);
+      }
+      return 0;
+    }
+    default: {
+      console.error(`Error: Unknown subcommand "${subcommand}".`);
+      printUsage();
+      return 2;
+    }
+  }
+
+  console.log(JSON.stringify(result, null, 2));
+  return result.ok ? 0 : 1;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = runCli(process.argv.slice(2));
+}

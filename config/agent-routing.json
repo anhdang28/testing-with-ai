@@ -1,0 +1,321 @@
+{
+  "version": "2.0.0",
+  "kitName": "qa-agent-kit",
+  "description": "Cross-tool 5-agent, 4-stage (Fast-Track vs Full), 12-skill QA pipeline configuration compatible with Claude Code, OpenAI Codex, and Google Antigravity.",
+  "gateCli": "./scripts/qa-gate.mjs",
+  "honestCoverageContract": {
+    "metrics": {
+      "D/N": "Designed / Confirmed Scope (N)",
+      "A/N": "Automated / Confirmed Scope (N)",
+      "V/N": "Verified / Confirmed Scope (N)",
+      "VA/A": "Verified-by-Automation / Automated (A)"
+    },
+    "rawExecutionStatuses": [
+      "PASS",
+      "FAIL",
+      "FLAKY",
+      "BLOCKED",
+      "NOT RUN"
+    ],
+    "verdicts": [
+      "PASS",
+      "PARTIAL",
+      "FAIL"
+    ]
+  },
+  "modes": {
+    "fast-track": {
+      "default": true,
+      "targetShare": "~70% everyday tickets (bug fixes, minor UI/API features, routine changes)",
+      "stages": [
+        "01-analyze-and-design",
+        "02-execute-and-audit",
+        "03-verify-and-report"
+      ],
+      "agents": [
+        "qa-chief",
+        "qa-executor",
+        "qa-verifier"
+      ],
+      "optionalAgents": [],
+      "skipDebrief": true,
+      "autoEscalateToFullWhen": [
+        "Touches Payment/Money Math, Auth/RBAC, DB Migration, or AI/LLM systems",
+        "Critical or High defect discovered during execution",
+        "Recurring flaky test or ambiguous root cause requires SRE RCA",
+        "qa-verifier flags disputed claims, phantom tests, or evidence mismatch"
+      ]
+    },
+    "full": {
+      "default": false,
+      "targetShare": "~30% high-risk tickets (Epics, Payment/Auth/Migration/AI features, major releases)",
+      "stages": [
+        "01-analyze-and-design",
+        "02-execute-and-audit",
+        "03-verify-and-report",
+        "04-debrief"
+      ],
+      "agents": [
+        "qa-chief",
+        "qa-executor",
+        "qa-reviewer-debugger",
+        "qa-verifier",
+        "qa-reporter"
+      ],
+      "skipDebrief": false,
+      "debriefCondition": "Run Stage 04 only when new verified system facts, failure traps, guardrail rules, or Golden-Ticket Eval regressions emerged"
+    }
+  },
+  "modelTiers": {
+    "light": {
+      "purpose": "Structured audience reporting and formatting from already-verified, locked facts only; zero shell, DB, mutation, or external connector privileges.",
+      "examples": {
+        "claudeCode": "haiku",
+        "openaiCodex": "mini",
+        "googleAntigravity": "flash"
+      }
+    },
+    "standard": {
+      "purpose": "Shift-Left spec refinement, ISTQB test design, parallel/sequential API/DB/E2E/AI test execution, default independent verification, and post-ticket debrief curation.",
+      "examples": {
+        "claudeCode": "sonnet",
+        "openaiCodex": "codex-standard",
+        "googleAntigravity": "pro"
+      }
+    },
+    "heavy": {
+      "purpose": "High-level orchestration & pre-flight resource intake, OPEN QUESTION triage (source-backed only, zero guessing), Two-Pass Adversarial PR Review, SRE multi-hypothesis RCA, high-risk Go/No-Go trade-off advisory, and escalated independent verification on disputed or high-risk claims.",
+      "examples": {
+        "claudeCode": "opus",
+        "openaiCodex": "codex-high",
+        "googleAntigravity": "pro-thinking"
+      }
+    }
+  },
+  "agents": {
+    "qa-chief": {
+      "charter": "./agents/qa-chief.md",
+      "roleType": "orchestrator",
+      "modelTier": "heavy",
+      "access": "coordinator",
+      "skills": [
+        "run-ticket"
+      ],
+      "canMutateSharedState": "restore-only-after-human-gate",
+      "canVerifyOwnWork": false
+    },
+    "qa-executor": {
+      "charter": "./agents/qa-executor.md",
+      "roleType": "producer",
+      "modelTier": "standard",
+      "access": "workspace-and-repo-write-controlled-env",
+      "skills": [
+        "spec-refinement",
+        "test-case-design",
+        "api-testing",
+        "db-testing",
+        "web-e2e-testing",
+        "ai-system-testing",
+        "bug-reporting"
+      ],
+      "canMutateSharedState": "only-with-human-gate-and-snapshot",
+      "canVerifyOwnWork": false
+    },
+    "qa-reviewer-debugger": {
+      "charter": "./agents/qa-reviewer-debugger.md",
+      "roleType": "specialist-advisor",
+      "modelTier": "heavy",
+      "access": "strict-read-only",
+      "skills": [
+        "pr-review-qa",
+        "root-cause-debug",
+        "bug-reporting",
+        "spec-refinement",
+        "test-case-design",
+        "api-testing",
+        "db-testing",
+        "ai-system-testing"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    },
+    "qa-verifier": {
+      "charter": "./agents/qa-verifier.md",
+      "roleType": "independent-checker",
+      "modelTier": "standard",
+      "escalationTier": "heavy",
+      "escalationWhen": "Disputed claims, phantom test suspicion, concurrency/money-math/auth/AI safety domains",
+      "access": "strict-read-only",
+      "isolatedSessionRequired": true,
+      "skills": [
+        "spec-refinement",
+        "test-case-design",
+        "api-testing",
+        "db-testing",
+        "web-e2e-testing",
+        "ai-system-testing"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    },
+    "qa-reporter": {
+      "charter": "./agents/qa-reporter.md",
+      "roleType": "communicator-curator",
+      "modelTier": "light",
+      "debriefModelTier": "standard",
+      "access": "read-only-plus-draft",
+      "skills": [
+        "test-reporting",
+        "bug-reporting",
+        "knowledge-debrief"
+      ],
+      "canMutateSharedState": "forbidden",
+      "canVerifyOwnWork": false
+    }
+  },
+  "skills": {
+    "run-ticket": "./skills/run-ticket/SKILL.md",
+    "spec-refinement": "./skills/spec-refinement/SKILL.md",
+    "test-case-design": "./skills/test-case-design/SKILL.md",
+    "api-testing": "./skills/api-testing/SKILL.md",
+    "db-testing": "./skills/db-testing/SKILL.md",
+    "web-e2e-testing": "./skills/web-e2e-testing/SKILL.md",
+    "ai-system-testing": "./skills/ai-system-testing/SKILL.md",
+    "pr-review-qa": "./skills/pr-review-qa/SKILL.md",
+    "root-cause-debug": "./skills/root-cause-debug/SKILL.md",
+    "bug-reporting": "./skills/bug-reporting/SKILL.md",
+    "test-reporting": "./skills/test-reporting/SKILL.md",
+    "knowledge-debrief": "./skills/knowledge-debrief/SKILL.md"
+  },
+  "stages": {
+    "01-analyze-and-design": {
+      "artifact": "01-plan-and-cases.md",
+      "optional": false,
+      "modes": [
+        "fast-track",
+        "full"
+      ],
+      "owner": "qa-chief",
+      "primary": "qa-executor",
+      "writer": "qa-executor",
+      "skills": [
+        "run-ticket",
+        "spec-refinement",
+        "test-case-design"
+      ],
+      "reviewers": [],
+      "conditional": [
+        {
+          "agent": "qa-reviewer-debugger",
+          "when": "Full mode high-risk domain, conflicting spec, or Go/No-Go scope trade-off needed"
+        }
+      ],
+      "modelTier": "standard",
+      "access": "workspace-write-and-readonly-source",
+      "humanGate": "Batched Human Gate 1: Resolve OPEN QUESTIONS, lock Confirmed Scope (N), approve Automation Decision (Reuse/Automate/Manual/Deferred), and approve staging write/Snapshot plan",
+      "handoff": {
+        "nextStage": "02-execute-and-audit",
+        "requiredStatus": "APPROVED"
+      }
+    },
+    "02-execute-and-audit": {
+      "artifact": "02-execution-evidence.md",
+      "optional": false,
+      "modes": [
+        "fast-track",
+        "full"
+      ],
+      "owner": "qa-chief",
+      "primary": "qa-executor",
+      "writer": "qa-executor",
+      "skills": [
+        "api-testing",
+        "db-testing",
+        "web-e2e-testing",
+        "ai-system-testing",
+        "pr-review-qa",
+        "root-cause-debug",
+        "bug-reporting"
+      ],
+      "reviewers": [],
+      "conditional": [
+        {
+          "agent": "qa-reviewer-debugger",
+          "when": "PR requires Two-Pass Adversarial Review or failure/flaky test requires SRE Multi-Hypothesis RCA"
+        }
+      ],
+      "modelTier": "standard",
+      "access": "workspace-and-repo-write-controlled-env",
+      "humanGate": "Enforce Precheck + Snapshot + Time-Box (<=15m) before mutating shared config; NEVER cleanup before Stage 03 verification",
+      "handoff": {
+        "nextStage": "03-verify-and-report",
+        "requiredStatus": "IN_REVIEW"
+      }
+    },
+    "03-verify-and-report": {
+      "artifact": "03-verdict-report.md",
+      "optional": false,
+      "modes": [
+        "fast-track",
+        "full"
+      ],
+      "owner": "qa-chief",
+      "primary": "qa-verifier",
+      "writer": [
+        "qa-verifier",
+        "qa-reporter"
+      ],
+      "skills": [
+        "api-testing",
+        "db-testing",
+        "web-e2e-testing",
+        "ai-system-testing",
+        "test-reporting"
+      ],
+      "reviewers": [
+        "qa-verifier"
+      ],
+      "conditional": [
+        {
+          "agent": "qa-reporter",
+          "when": "Full mode or stakeholder-facing audience report required after qa-verifier locks Verdict & D/N, A/N, V/N, VA/A"
+        },
+        {
+          "agent": "qa-reviewer-debugger",
+          "when": "Verdict is PARTIAL on high-risk release and stakeholders require Go/No-Go trade-off advisory"
+        }
+      ],
+      "modelTier": "standard",
+      "escalationTier": "heavy",
+      "access": "strict-read-only-then-draft",
+      "humanGate": "Human Gate 2: Release Sign-Off, approve external report draft, and trigger post-verification Cleanup + Restore & Re-read",
+      "handoff": {
+        "nextStage": "04-debrief",
+        "optionalSkipTo": null,
+        "requiredStatus": "APPROVED"
+      }
+    },
+    "04-debrief": {
+      "artifact": "04-debrief.md",
+      "optional": true,
+      "modes": [
+        "full"
+      ],
+      "owner": "qa-chief",
+      "primary": "qa-reporter",
+      "writer": "qa-reporter",
+      "skills": [
+        "knowledge-debrief"
+      ],
+      "reviewers": [],
+      "conditional": [],
+      "modelTier": "standard",
+      "access": "read-only-plus-draft",
+      "humanGate": "Human Gate 3: Explicitly approve HISTORY.md, KNOWLEDGE.md (with Source/Re-verify/Expiry), RULES.md, and Golden-Ticket Eval updates before mutating long-term memory",
+      "handoff": {
+        "nextStage": null,
+        "requiredStatus": "APPROVED"
+      }
+    }
+  }
+}

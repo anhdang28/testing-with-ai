@@ -1,0 +1,15 @@
+{
+  "name": "testing-with-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cross-Tool Testing with AI QA Agent Kit (5 Core Agents, 4 Stages, 12 Modular Skills, Executable qa-gate.mjs CLI & 15-Minute Demo Pack).",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "verify": "node scripts/validate-repo.mjs",
+    "test:kit": "node --test scripts/qa-gate.test.mjs",
+    "test": "npm run verify && npm run test:kit"
+  }
+}
