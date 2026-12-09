@@ -5,20 +5,22 @@
 
 ---
 
-## 1. Phân bổ Thời gian 15 Phút (10 Slides)
+## 1. Phân bổ Thời gian 15 Phút (12 Slides)
 
 | Phút | Slide | Trọng tâm trình bày | Thông điệp chốt (Key Takeaway) |
 | :---: | :---: | :--- | :--- |
-| `00:00–01:00` | **Slide 1** | Mở đầu & Tổng quan | Đưa AI trong QA từ "chatbot hỏi đáp" thành **5 Agents · 4 Stages · 12 Skills · Gate CLI** chuẩn ISTQB. |
-| `01:00–02:30` | **Slide 2** | 4 Cái bẫy của "1 prompt làm tất" | Self-review bias, tự bịa Spec khi thiếu `.env`/links, spam bug giả cho Dev, và số liệu "100% Passed" ảo. |
-| `02:30–04:30` | **Slide 3** | 5 Core Agents & Model Tiering | `qa-chief` (**Heavy**) > `qa-executor` (**Standard**); `qa-reviewer-debugger` (**Heavy Read-Only**); `qa-verifier` (**Phiên độc lập**); `qa-reporter` (**Light, Zero Shell**). |
-| `04:30–06:30` | **Slide 4** | Bước 0 Intake + `Fast-Track` vs `Full` | Hỏi & lưu links/repo/`.env` trước khi test; 70% ticket chạy gọn 3 bước (`Fast-Track`), 30% rủi ro cao chạy `Full`. |
-| `06:30–08:00` | **Slide 5** | CSV Excel Review & Parallel Shards | Xuất `01-test-cases.csv` (UTF-8 BOM, chống formula injection) + chạy song song `PAR-*` tách `SERIAL-SHARED`. |
-| `08:00–09:30` | **Slide 6** | Skill `bug-reporting` chuẩn ISTQB | `FAIL` → gọi ngay `qa-reviewer-debugger` xác nhận chắc chắn bug → xuất `BUG-XX.html` đủ ảnh/data → hỏi Human tạo/comment Jira. |
-| `09:30–11:00` | **Slide 7** | Phiên Độc Lập & `D/N · A/N · V/N · VA/A` | 2 lớp status (`Exec Status` → `Verify Status`), Verify-First Cleanup-After, chặn xanh giả bằng `qa-gate.mjs`. |
-| `11:00–13:00` | **Slide 8** | **LIVE DEMO (2 phút)** | Chạy `npm test`, demo chặn `SELF_REVIEW` & `READY` giả trên terminal, mở trực tiếp `istqb-bug-report-template.html`. |
-| `13:00–14:00` | **Slide 9** | Đa Công Cụ & AI SDLC PR | 1 bộ Kit chạy chung Claude Code / Codex / Antigravity + xuất `test-plan.md`/`qa-report.md` PR + `KNOWLEDGE.md` có `Expiry`. |
-| `14:00–15:00` | **Slide 10** | Lộ trình 3 tuần & Q&A | Tuần 1 Pilot Fast-Track → Tuần 2 Verifier & HTML Bug → Tuần 3 Living Knowledge Base. |
+| `00:00–00:45` | **Slide 1** | Mở đầu & Tổng quan | Đưa AI trong QA từ "chatbot hỏi đáp" thành **5 Agents · 4 Stages · 12 Skills · Gate CLI** chuẩn ISTQB. |
+| `00:45–01:45` | **Slide 2** | 4 Cái bẫy của "1 prompt làm tất" | Self-review bias, tự bịa Spec khi thiếu `.env`/links, spam bug giả cho Dev, và số liệu "100% Passed" ảo. |
+| `01:45–03:00` | **Slide 3** | **Cấu trúc File & Thư mục thực tế** | Tách đôi **QA Agent Kit** dùng chung (`CLAUDE.md`/`AGENTS.md`/`GEMINI.md`, `agents/`, `skills/`, `scripts/`) vs **Project Workspace** cô lập từng dự án (`CONTEXT.md`, `DATA.md` 0 secret thô, `tickets/MS-204/`). |
+| `03:00–05:00` | **Slide 4** | **Giới thiệu 5 Core Agents** | Ai làm gì, chạy model tầng nào (`Heavy`/`Standard`/`Light`), và **bị cấm gì** để không giẫm chân hay tự chấm nhau. |
+| `05:00–06:30` | **Slide 5** | **Giới thiệu ngắn gọn 12 Skills** | 4 cụm SOP theo chặng: *Điều phối & Thiết kế (3)* · *Thực thi đa tầng (4)* · *Audit/Debug/Bug HTML (3)* · *Báo cáo & Tri thức (2)*. |
+| `06:30–08:30` | **Slide 6** | **Sơ đồ Hoá Luồng AI Call Nhau (SVG)** | Nhìn trọn luồng gọi nhau qua 4 chặng: Bước 0 Intake → `executor → chief` (OQ) → `executor → reviewer` (FAIL Bug Gate) → `verifier` phiên cô lập → `reporter` → Human Gates & `Fast-Track`/`Full`. |
+| `08:30–09:45` | **Slide 7** | CSV Excel Review & Parallel Shards | Xuất `01-test-cases.csv` (UTF-8 BOM, chống formula injection) + chạy song song `PAR-*` tách `SERIAL-SHARED`. |
+| `09:45–11:00` | **Slide 8** | Skill `bug-reporting` chuẩn ISTQB | `FAIL` → gọi ngay `qa-reviewer-debugger` xác nhận chắc chắn bug → xuất `BUG-XX.html` đủ ảnh/data → hỏi Human tạo/comment Jira. |
+| `11:00–12:15` | **Slide 9** | Phiên Độc Lập & `D/N · A/N · V/N · VA/A` | 2 lớp status (`Exec Status` → `Verify Status`), Verify-First Cleanup-After, chặn xanh giả bằng `qa-gate.mjs`. |
+| `12:15–13:45` | **Slide 10** | **LIVE DEMO (1.5 phút)** | Chạy `npm test`, demo chặn `SELF_REVIEW` & `READY` giả trên terminal, mở trực tiếp `istqb-bug-report-template.html`. |
+| `13:45–14:25` | **Slide 11** | Đa Công Cụ & AI SDLC PR | 1 bộ Kit chạy chung Claude Code / Codex / Antigravity + xuất `test-plan.md`/`qa-report.md` PR + `KNOWLEDGE.md` có `Expiry`. |
+| `14:25–15:00` | **Slide 12** | Lộ trình 3 tuần & Q&A | Tuần 1 Pilot Fast-Track → Tuần 2 Verifier & HTML Bug → Tuần 3 Living Knowledge Base. |
 
 ---
 

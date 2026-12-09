@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Testing with AI — 15-Minute QA Team Demo Deck</title>
+  <title>Testing with AI — 15-Minute QA Team Demo Deck (12 Slides)</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -36,32 +36,32 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 28px 44px;
+      padding: 22px 38px;
     }
     .slide {
       display: none;
       width: 100%;
-      max-width: 1220px;
+      max-width: 1280px;
       height: 100%;
       background: linear-gradient(155deg, #111c33 0%, #0d1629 100%);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 36px 46px;
+      padding: 28px 38px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       flex-direction: column;
       justify-content: space-between;
       overflow-y: auto;
     }
-    .slide.active { display: flex; animation: fadeIn 0.22s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .slide-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .slide.active { display: flex; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .slide-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.03em;
       text-transform: uppercase;
@@ -70,32 +70,32 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
     .time-pill {
-      padding: 5px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       background: rgba(148, 163, 184, 0.12);
       color: var(--muted);
       border: 1px solid var(--border);
     }
-    h1 { font-size: 44px; line-height: 1.15; margin: 10px 0 14px; letter-spacing: -0.02em; }
-    h2 { font-size: 30px; line-height: 1.22; margin: 0 0 18px; letter-spacing: -0.015em; }
-    h3 { font-size: 17px; margin: 0 0 8px; color: var(--accent); }
-    p { margin: 0 0 10px; color: #cbd5e1; font-size: 16.5px; line-height: 1.55; }
-    .lead { font-size: 20px; color: #cbd5e1; max-width: 900px; }
+    h1 { font-size: 42px; line-height: 1.15; margin: 10px 0 14px; letter-spacing: -0.02em; }
+    h2 { font-size: 27px; line-height: 1.22; margin: 0 0 14px; letter-spacing: -0.015em; }
+    h3 { font-size: 15.5px; margin: 0 0 6px; color: var(--accent); }
+    p { margin: 0 0 8px; color: #cbd5e1; font-size: 15.5px; line-height: 1.5; }
+    .lead { font-size: 19px; color: #cbd5e1; max-width: 940px; }
     .highlight { color: var(--accent); }
     .highlight-ok { color: var(--ok); }
     .highlight-warn { color: var(--warn); }
     .highlight-danger { color: var(--danger); }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 11px; }
     .card {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 18px;
+      padding: 14px 16px;
     }
     .card-danger { border-top: 3px solid var(--danger); }
     .card-ok { border-top: 3px solid var(--ok); }
@@ -104,58 +104,82 @@
     .card-purple { border-top: 3px solid var(--accent-2); }
     .tier-badge {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       text-transform: uppercase;
     }
     .tier-heavy { background: rgba(248, 113, 113, 0.16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.4); }
     .tier-std { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
     .tier-light { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
-    ul { margin: 6px 0 0; padding-left: 20px; color: #cbd5e1; font-size: 15px; line-height: 1.55; }
-    li { margin-bottom: 6px; }
+    .tier-purple { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.4); }
+    ul { margin: 5px 0 0; padding-left: 18px; color: #cbd5e1; font-size: 14px; line-height: 1.48; }
+    li { margin-bottom: 5px; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.78);
       border: 1px solid var(--border);
-      padding: 1px 6px;
+      padding: 1px 5px;
       border-radius: 5px;
-      font-size: 0.88em;
+      font-size: 0.86em;
       color: #7dd3fc;
     }
     pre {
-      margin: 10px 0 0;
-      padding: 14px 16px;
+      margin: 8px 0 0;
+      padding: 12px 14px;
       background: #060b16;
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12.2px;
+      line-height: 1.45;
       color: #e2e8f0;
+    }
+    .tree-comment { color: #64748b; }
+    .tree-dir { color: #38bdf8; font-weight: 700; }
+    .tree-key { color: #34d399; font-weight: 600; }
+    .tree-warn { color: #fbbf24; font-weight: 600; }
+    table.compact {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      margin-top: 6px;
+    }
+    table.compact th, table.compact td {
+      padding: 6px 9px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      text-align: left;
+      vertical-align: top;
+    }
+    table.compact th {
+      background: rgba(15, 23, 42, 0.7);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11.8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
     .flow {
       display: flex;
       align-items: stretch;
-      gap: 10px;
-      margin: 12px 0;
+      gap: 9px;
+      margin: 10px 0;
     }
     .flow-step {
       flex: 1;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px;
-      position: relative;
+      padding: 12px 14px;
     }
     .flow-arrow {
       display: flex;
       align-items: center;
       color: var(--accent);
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 800;
     }
     .metric-box {
@@ -163,35 +187,45 @@
       background: #0a1326;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 12px;
+      padding: 14px 10px;
     }
-    .metric-val { font-size: 30px; font-weight: 800; color: var(--accent); }
-    .metric-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .metric-val { font-size: 28px; font-weight: 800; color: var(--accent); }
+    .metric-label { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
     .callout {
       background: rgba(56, 189, 248, 0.1);
       border-left: 4px solid var(--accent);
       border-radius: 8px;
-      padding: 12px 16px;
-      font-size: 15px;
+      padding: 10px 14px;
+      font-size: 14px;
       color: #e2e8f0;
-      margin-top: 12px;
+      margin-top: 10px;
     }
-    .callout-danger {
+    .callout-danger { background: rgba(248, 113, 113, 0.1); border-left-color: var(--danger); }
+    .callout-ok { background: rgba(52, 211, 153, 0.1); border-left-color: var(--ok); }
+    .ban-box {
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
       background: rgba(248, 113, 113, 0.1);
-      border-left-color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+      font-size: 11.8px;
+      color: #fecaca;
     }
-    .callout-ok {
-      background: rgba(52, 211, 153, 0.1);
-      border-left-color: var(--ok);
+    .svg-wrap {
+      background: #070d1b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      width: 100%;
     }
     .slide-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 12px;
-      margin-top: 14px;
+      padding-top: 10px;
+      margin-top: 10px;
       border-top: 1px solid rgba(148, 163, 184, 0.15);
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
     }
     .toolbar {
@@ -214,7 +248,7 @@
     }
     .progress-bar {
       height: 100%;
-      width: 10%;
+      width: 8.33%;
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       transition: width 0.25s ease;
     }
@@ -237,7 +271,7 @@
       position: fixed;
       right: 24px;
       bottom: 72px;
-      width: 420px;
+      width: 440px;
       max-height: 260px;
       overflow-y: auto;
       background: rgba(7, 12, 24, 0.96);
@@ -263,41 +297,41 @@
 <body>
   <main class="deck">
     <!-- SLIDE 1 -->
-    <section class="slide active" data-notes="Chào team! Trong đúng 15 phút hôm nay, mình sẽ giới thiệu cách nâng cấp việc dùng AI trong QA từ 'hỏi đáp 1 prompt' sang một QA Agent Kit tinh gọn gồm 5 Agents, 4 Chặng và 12 Skills bám chuẩn ISTQB — kèm live demo 2 phút bằng CLI và HTML Bug Report thật.">
+    <section class="slide active" data-notes="Chào team! Trong đúng 15 phút hôm nay, mình sẽ demo cách đóng gói việc dùng AI trong QA thành một bộ QA Agent Kit gọn gàng: cấu trúc file tách bạch, 5 Core Agents, 12 Skills, sơ đồ AI gọi nhau qua 4 chặng, và live demo CLI + HTML Bug Report thật.">
       <div>
         <div class="slide-top">
           <span class="pill">Testing with AI · QA Team Demo</span>
-          <span class="time-pill">00:00 – 01:00 · 1 phút</span>
+          <span class="time-pill">00:00 – 00:45 · 45 giây</span>
         </div>
         <h1>Testing with AI:<br /><span class="highlight">Từ Chatbot Hỏi Đáp Đến Đội Ngũ QA Multi-Agent Có Kỷ Luật</span></h1>
         <p class="lead">
-          Xây dựng bộ <strong>QA Agent Kit đa công cụ</strong> (Claude Code · OpenAI Codex · Google Antigravity) theo chuẩn <strong>ISTQB CTFL v4.0.1 + CT-GenAI v1.1</strong>: chạy nhanh hơn, chống xanh giả, không spam bug, và con người luôn giữ quyền quyết định cuối.
+          Bộ <strong>QA Agent Kit đa công cụ</strong> (Claude Code · OpenAI Codex · Google Antigravity) theo chuẩn <strong>ISTQB CTFL v4.0.1 + CT-GenAI v1.1</strong>: chạy nhanh hơn, chống xanh giả, không spam bug cho Dev, và QA Engineer luôn giữ quyền quyết định cuối.
         </p>
-        <div class="grid-4" style="margin-top: 26px;">
-          <div class="metric-box"><div class="metric-val">5</div><div class="metric-label">Core Agents<br />Tách vai trò cứng</div></div>
-          <div class="metric-box"><div class="metric-val">4</div><div class="metric-label">Stages gọn<br />Fast-Track vs Full</div></div>
-          <div class="metric-box"><div class="metric-val">12</div><div class="metric-label">Modular Skills<br />Từ Spec tới Bug HTML</div></div>
+        <div class="grid-4" style="margin-top: 24px;">
+          <div class="metric-box"><div class="metric-val">5</div><div class="metric-label">Core Agents<br />Tách vai trò &amp; quyền cứng</div></div>
+          <div class="metric-box"><div class="metric-val">4</div><div class="metric-label">Stages gọn<br />Fast-Track 70% vs Full 30%</div></div>
+          <div class="metric-box"><div class="metric-val">12</div><div class="metric-label">Modular Skills<br />Từ Spec tới HTML Bug Report</div></div>
           <div class="metric-box"><div class="metric-val">CLI</div><div class="metric-label">qa-gate.mjs<br />Chặn tự chấm &amp; số ảo</div></div>
         </div>
       </div>
       <div class="slide-footer">
-        <span>anhdang28/testing-with-ai · Public QA Kit</span>
-        <span>Phím tắt: ← / → chuyển slide · S bật Speaker Notes · T bật đồng hồ 15p</span>
+        <span>github.com/anhdang28/testing-with-ai · Public QA Kit</span>
+        <span>Phím tắt: ← / → chuyển slide · S bật Speaker Notes · T bật đồng hồ 15p · F toàn màn hình</span>
       </div>
     </section>
 
     <!-- SLIDE 2 -->
-    <section class="slide" data-notes="Trước khi nói giải pháp, hãy nhìn thẳng 4 nỗi đau mà bất kỳ QA nào dùng AI kiểu 1-prompt-làm-tất đều gặp. Nhấn mạnh: AI không làm QA mất việc — nhưng dùng AI không có rào chắn sẽ tạo ra 'xanh giả' nguy hiểm hơn cả chưa có test.">
+    <section class="slide" data-notes="Nhìn nhanh 4 nỗi đau thật khi QA dùng AI theo kiểu 1 prompt làm tất. Nhấn mạnh: AI không làm QA mất việc — nhưng dùng AI không có rào chắn sẽ tạo ra 'xanh giả' nguy hiểm hơn cả chưa có test.">
       <div>
         <div class="slide-top">
           <span class="pill">Vấn đề thực tế</span>
-          <span class="time-pill">01:00 – 02:30 · 1.5 phút</span>
+          <span class="time-pill">00:45 – 01:45 · 1 phút</span>
         </div>
         <h2>Tại sao dùng AI kiểu <span class="highlight-danger">"1 Super Prompt làm tất"</span> dễ sập bẫy?</h2>
-        <div class="grid-2" style="margin-top: 16px;">
+        <div class="grid-2" style="margin-top: 14px;">
           <div class="card card-danger">
             <h3>1. Vừa đá bóng vừa thổi còi (Self-Review Bias)</h3>
-            <p>Cùng một phiên AI vừa viết code test, vừa tự chạy rồi tự kết luận <em>"100% Passed, sẵn sàng release!"</em> — trong khi assertion rỗng hoặc chỉ check <code>200 OK</code>.</p>
+            <p>Cùng 1 phiên AI vừa viết code test, vừa tự chạy rồi tự kết luận <em>"100% Passed, sẵn sàng release!"</em> — dù assertion rỗng hoặc chỉ check <code>200 OK</code>.</p>
           </div>
           <div class="card card-danger">
             <h3>2. Lao vào test khi thiếu bối cảnh &amp; tự bịa Spec</h3>
@@ -308,158 +342,399 @@
             <p>Test đỏ do script lỗi hoặc staging sập mà AI đã vội tạo bug ticket — mất uy tín team QA và tốn thời gian Dev điều tra oan.</p>
           </div>
           <div class="card card-danger">
-            <h3>4. Số liệu ảo &amp; dọn sạch bằng chứng trước khi kiểm tra</h3>
-            <p>Phạm vi có 18 ca, mới chạy 10 ca đều xanh nhưng báo cáo giật tít <em>"Pass Rate 100%"</em>; teardown xóa mất dữ liệu nên không ai đối chiếu lại được.</p>
+            <h3>4. Số liệu ảo &amp; dọn sạch bằng chứng quá sớm</h3>
+            <p>Phạm vi có 18 ca, mới chạy 10 ca xanh đã báo <em>"Pass Rate 100%"</em>; teardown xóa mất dữ liệu nên không ai đối chiếu lại được.</p>
           </div>
         </div>
         <div class="callout callout-ok">
-          <strong>Triết lý thiết kế của Kit:</strong> AI tăng tốc thiết kế, chạy song song và tổng hợp bằng chứng — nhưng <strong>Oracle độc lập, cổng kiểm định cơ học và quyền Go/No-Go luôn thuộc về QA Engineer</strong>.
+          <strong>Triết lý thiết kế:</strong> AI tăng tốc phân tích, chạy song song và tổng hợp bằng chứng — nhưng <strong>Oracle độc lập, cổng kiểm định cơ học và quyền Go/No-Go luôn thuộc về QA Engineer</strong>.
         </div>
       </div>
       <div class="slide-footer">
-        <span>Slide 2 / 10 · Motivation</span>
+        <span>Slide 2 / 12 · Motivation</span>
         <span>Chuẩn đối chiếu: ISTQB CT-GenAI v1.1 (Hallucination &amp; Automation Bias)</span>
       </div>
     </section>
 
-    <!-- SLIDE 3 -->
-    <section class="slide" data-notes="Thay vì 9-10 agent rườm rà, ta tinh gọn còn đúng 5 Core Agents không chồng lấn. Nhấn mạnh 2 điểm thiết kế: (1) Phân tầng model Heavy/Standard/Light để tiết kiệm chi phí mà vẫn sắc bén ở chỗ rủi ro; (2) Phân quyền cứng Least-Privilege (Verifier & Reviewer là read-only, Reporter không có shell/DB).">
+    <!-- SLIDE 3: FOLDER STRUCTURE -->
+    <section class="slide" data-notes="Cho team xem cấu trúc file thực tế ngay từ đầu để thấy hệ thống hoàn toàn rõ ràng, dễ bảo trì. Điểm ăn tiền nhất: TÁCH ĐÔI hoàn toàn Bộ Kit dùng chung (public/reusable) với Project Workspace (nơi chứa link PRD, tài khoản .env path và kết quả từng ticket) — đảm bảo không bao giờ lộ dữ liệu chéo dự án hay lỡ đẩy mật khẩu lên Git.">
       <div>
         <div class="slide-top">
-          <span class="pill">Kiến trúc 5 Core Agents</span>
-          <span class="time-pill">02:30 – 04:30 · 2 phút</span>
+          <span class="pill">Cấu trúc File &amp; Thư mục</span>
+          <span class="time-pill">01:45 – 03:00 · 1 phút 15 giây</span>
         </div>
-        <h2>5 Vai trò Tách bạch Tuyệt đối &amp; <span class="highlight">Phân tầng Model (Heavy / Standard / Light)</span></h2>
-        <div class="grid-5" style="margin-top: 14px;">
-          <div class="card card-danger">
-            <span class="tier-badge tier-heavy">Heavy Tier</span>
-            <h3>1. qa-chief</h3>
-            <p style="font-size: 13.5px;"><strong>Orchestrator</strong></p>
-            <ul style="font-size: 13px;">
-              <li>Định tuyến dự án</li>
-              <li>Bước 0: Hỏi &amp; lưu links/repo/<code>.env</code></li>
-              <li>Lọc <code>OPEN QUESTION</code> (cấm đoán)</li>
-              <li>Giữ 3 Human Gates &amp; Jira/PR</li>
-            </ul>
-          </div>
+        <h2>Cấu trúc File thực tế: <span class="highlight">Tách Đôi Bộ Kit Dùng Chung</span> vs <span class="highlight-ok">Project Workspace</span></h2>
+        <div class="grid-2" style="margin-top: 10px;">
           <div class="card card-accent">
-            <span class="tier-badge tier-std">Standard Tier</span>
-            <h3>2. qa-executor</h3>
-            <p style="font-size: 13.5px;"><strong>Producer</strong></p>
-            <ul style="font-size: 13px;">
-              <li>Shift-Left &amp; ISTQB cases</li>
-              <li>Xuất <code>01-test-cases.csv</code></li>
-              <li>Chia nhóm chạy song song <code>PAR-*</code></li>
-              <li>Đổi <code>Exec Status</code> &amp; lưu evidence</li>
-            </ul>
-          </div>
-          <div class="card card-purple">
-            <span class="tier-badge tier-heavy">Heavy · Read-Only</span>
-            <h3>3. qa-reviewer-debugger</h3>
-            <p style="font-size: 13.5px;"><strong>Specialist</strong></p>
-            <ul style="font-size: 13px;">
-              <li>Xác nhận chắc chắn <code>Product Bug</code></li>
-              <li>Two-Pass PR Audit săn phantom test</li>
-              <li>SRE RCA 2–3 giả thuyết</li>
-            </ul>
-          </div>
-          <div class="card card-warn">
-            <span class="tier-badge tier-std">Std → Heavy · Isolated</span>
-            <h3>4. qa-verifier</h3>
-            <p style="font-size: 13.5px;"><strong>Independent Checker</strong></p>
-            <ul style="font-size: 13px;">
-              <li><strong>Phiên cô lập 100%</strong> với executor</li>
-              <li>Đọc thẳng nguồn gốc theo <code>Case ID</code></li>
-              <li>Đổi <code>Verify Status</code> &amp; khóa <code>D/N·A/N·V/N·VA/A</code></li>
-            </ul>
+            <h3>A. Bộ QA Agent Kit (Dùng chung cho mọi dự án)</h3>
+            <pre><span class="tree-dir">testing-with-ai/</span>
+├── <span class="tree-key">CLAUDE.md · AGENTS.md · GEMINI.md</span>  <span class="tree-comment"># Entry đa công cụ</span>
+├── <span class="tree-key">RULES.md</span>                           <span class="tree-comment"># Hiến pháp 11 điều khoản</span>
+├── <span class="tree-dir">config/</span>
+│   └── <span class="tree-key">agent-routing.json</span>             <span class="tree-comment"># Luật định tuyến &amp; model tier</span>
+├── <span class="tree-dir">agents/</span>                            <span class="tree-comment"># 5 Core Agents (Charter riêng)</span>
+│   ├── qa-chief.md · qa-executor.md
+│   ├── qa-reviewer-debugger.md
+│   └── qa-verifier.md · qa-reporter.md
+├── <span class="tree-dir">skills/</span>                            <span class="tree-comment"># 12 Modular Skills (SKILL.md)</span>
+│   ├── run-ticket/ · spec-refinement/ · test-case-design/
+│   ├── api-testing/ · db-testing/ · web-e2e-testing/ · ai-system-testing/
+│   ├── pr-review-qa/ · root-cause-debug/ · <span class="tree-warn">bug-reporting/ (+HTML)</span>
+│   └── test-reporting/ (+AI SDLC PR) · knowledge-debrief/
+├── <span class="tree-dir">scripts/</span>
+│   ├── <span class="tree-key">qa-gate.mjs</span>                    <span class="tree-comment"># CLI Gate + CSV Export (Zero Deps)</span>
+│   └── qa-gate.test.mjs · validate-repo.mjs
+└── <span class="tree-dir">workspace-template/</span>                <span class="tree-comment"># Copy ra ngoài cho từng dự án</span></pre>
           </div>
           <div class="card card-ok">
-            <span class="tier-badge tier-light">Light · Zero Shell</span>
-            <h3>5. qa-reporter</h3>
-            <p style="font-size: 13.5px;"><strong>Reporter &amp; Curator</strong></p>
-            <ul style="font-size: 13px;">
-              <li>Screen-1 Risk-First Report</li>
-              <li>Soạn AI SDLC <code>test-plan</code>/<code>qa-report</code></li>
-              <li>Stage 04 Debrief (<code>KNOWLEDGE</code> có <code>Expiry</code>)</li>
-            </ul>
+            <h3>B. Project Workspace (Tách riêng theo từng dự án thật)</h3>
+            <pre><span class="tree-dir">qa-workspace-&lt;project&gt;/</span>              <span class="tree-comment"># Nằm NGOÀI repo code sản phẩm</span>
+├── <span class="tree-key">INDEX.md</span>                           <span class="tree-comment"># Khớp prefix ticket -&gt; dự án</span>
+├── <span class="tree-key">CONTEXT.md</span>                         <span class="tree-comment"># Links PRD/Figma, Repo, RO-* SQL</span>
+├── <span class="tree-key">DATA.md</span>                            <span class="tree-comment"># Path .env &amp; tên biến (0 secret thô!)</span>
+├── <span class="tree-key">KNOWLEDGE.md</span>                       <span class="tree-comment"># Sự thật hệ thống (có hạn Expiry)</span>
+├── RULES.md · HISTORY.md · OPEN-QUESTIONS.md
+└── <span class="tree-dir">tickets/MS-204/</span>                    <span class="tree-comment"># Artifacts sinh ra theo 4 chặng</span>
+    ├── RUN.md                         <span class="tree-comment"># Resumable state ledger</span>
+    ├── <span class="tree-key">01-plan-and-cases.md</span> + <span class="tree-warn">01-test-cases.csv</span>
+    ├── <span class="tree-key">02-execution-evidence.md</span>
+    ├── <span class="tree-dir">evidence/</span>                      <span class="tree-comment"># PAR-*-evd.jsonl, trace.zip, fail.png</span>
+    ├── <span class="tree-dir">bugs/</span> → <span class="tree-warn">BUG-01.html</span>            <span class="tree-comment"># HTML Defect Report chuẩn ISTQB</span>
+    ├── <span class="tree-key">03-verdict-report.md</span> (+ 03-test-results.csv)
+    └── 04-debrief.md                  <span class="tree-comment"># Optional (chỉ khi có bài học mới)</span></pre>
           </div>
         </div>
         <div class="callout">
-          <strong>Nguyên tắc vàng:</strong> <code>qa-chief</code> (Heavy) &gt; <code>qa-executor</code> (Standard). Khi <code>qa-executor</code> gặp điểm mơ hồ → <strong>hỏi <code>qa-chief</code> trước</strong>; nếu không có nguồn xác thực, <code>qa-chief</code> <strong>cấm suy diễn</strong> và gom trình Human 1 lần duy nhất!
+          <strong>Lợi ích kiến trúc này:</strong> Sửa 1 skill ở <code>testing-with-ai/</code> là toàn bộ team được cập nhật ngay; còn tài liệu, đường dẫn <code>.env</code> và kết quả từng dự án luôn cô lập tuyệt đối trong <code>qa-workspace-&lt;project&gt;/</code>.
         </div>
       </div>
       <div class="slide-footer">
-        <span>Slide 3 / 10 · 5 Core Agents &amp; Model Tiering</span>
-        <span>Heavy: Opus / Codex High / Pro Thinking · Standard: Sonnet / Pro · Light: Haiku / Flash</span>
+        <span>Slide 3 / 12 · Repository &amp; Workspace File Structure</span>
+        <span>Zero external npm dependencies · Copy workspace-template là chạy được ngay</span>
       </div>
     </section>
 
-    <!-- SLIDE 4 -->
-    <section class="slide" data-notes="Điểm mà team QA rất thích là chế độ Fast-Track vs Full: không phải ticket sửa 1 dòng UI cũng bắt chạy đủ 5 agent tốn thời gian! Ngoài ra nhấn mạnh Bước 0: agent không bao giờ lao vô test ngay khi chưa có link tài liệu, repo và tham chiếu file .env (tuyệt đối không lưu mật khẩu thô vào Markdown/Git).">
+    <!-- SLIDE 4: 5 CORE AGENTS -->
+    <section class="slide" data-notes="Đi qua từng con trong 5 Core Agents. Team chỉ cần nhớ đúng 3 ý cho mỗi con: (1) Dùng model tầng nào (Heavy/Standard/Light), (2) Nhiệm vụ chính là gì, và (3) Viền đỏ ở dưới cùng — nó BỊ CẤM làm gì để không giẫm chân hay tự chấm bài của nhau.">
       <div>
         <div class="slide-top">
-          <span class="pill">Quy trình 4 Chặng</span>
-          <span class="time-pill">04:30 – 06:30 · 2 phút</span>
+          <span class="pill">5 Core Agents</span>
+          <span class="time-pill">03:00 – 05:00 · 2 phút</span>
         </div>
-        <h2>Bước 0 Intake + 4 Chặng Gọn (<span class="highlight-ok">Fast-Track ~70%</span> vs <span class="highlight-warn">Full ~30%</span>)</h2>
-        <div class="flow">
-          <div class="flow-step" style="border-top: 3px solid var(--danger);">
-            <strong style="color: #fca5a5;">Bước 0 · Pre-Flight Intake</strong>
-            <p style="font-size: 13.5px; margin-top: 6px;"><code>qa-chief</code> kiểm tra đủ 4 nhóm: <strong>Links PRD/Figma</strong>, <strong>Repo</strong>, <strong>URL Env</strong>, <strong><code>.env</code> path</strong> (0 secret thô). Thiếu → hỏi Human &amp; lưu vào <code>CONTEXT.md</code>/<code>DATA.md</code>.</p>
-          </div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-step" style="border-top: 3px solid var(--accent);">
-            <strong style="color: var(--accent);">Stage 01 · Design</strong>
-            <p style="font-size: 13.5px; margin-top: 6px;">Shift-Left (<code>CONFIRMED</code> / <code>INFERRED</code> / <code>OQ</code>) + ISTQB cases + <code>01-test-cases.csv</code> → <strong>Batched Human Gate 1</strong>.</p>
-          </div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-step" style="border-top: 3px solid var(--accent-2);">
-            <strong style="color: #a5b4fc;">Stage 02 · Execute</strong>
-            <p style="font-size: 13.5px; margin-top: 6px;">Chạy song song <code>PAR-*</code>, đổi <code>Exec Status</code>, lưu <code>evidence/</code>. Gặp <code>FAIL</code> → xác nhận bug + HTML ISTQB.</p>
-          </div>
-          <div class="flow-arrow">→</div>
-          <div class="flow-step" style="border-top: 3px solid var(--ok);">
-            <strong style="color: var(--ok);">Stage 03–04 · Verify</strong>
-            <p style="font-size: 13.5px; margin-top: 6px;"><code>qa-verifier</code> độc lập khóa Verdict &amp; Coverage → <strong>Human Gate 2</strong> (Sign-off + Cleanup) → Debrief (<code>Full</code>).</p>
-          </div>
-        </div>
-        <div class="grid-2" style="margin-top: 14px;">
-          <div class="card card-ok">
-            <h3>Fast-Track (~70% ticket hằng ngày)</h3>
-            <ul>
-              <li>Bug fix nhỏ, đổi UI/API cục bộ — chỉ gọi <strong>3 agents</strong> (<code>chief</code>, <code>executor</code>, <code>verifier</code>), chạy 3 chặng <code>01 → 02 → 03</code>.</li>
-              <li><strong>Tự động nâng lên <code>Full</code></strong> nếu phát sinh bug Critical/High, flaky cần RCA hoặc tranh chấp bằng chứng.</li>
+        <h2>Giới thiệu từng Agent: <span class="highlight">Ai Làm Gì</span> · <span class="highlight-warn">Model Tầng Nào</span> · <span class="highlight-danger">Bị Cấm Gì?</span></h2>
+        <div class="grid-5" style="margin-top: 12px;">
+          <div class="card card-danger">
+            <span class="tier-badge tier-heavy">Heavy · Coordinator</span>
+            <h3>1. qa-chief</h3>
+            <p style="font-size: 12.5px; color: var(--muted);">Nhạc trưởng điều phối</p>
+            <ul style="font-size: 12.5px;">
+              <li><strong>Bước 0 Intake:</strong> hỏi &amp; lưu links, repo, <code>.env</code> path</li>
+              <li>Chọn <code>fast-track</code> vs <code>full</code></li>
+              <li>Lọc <code>OPEN QUESTION</code> (có nguồn mới trả lời)</li>
+              <li>Giữ 3 Human Gates, Snapshot/Restore, bấm Jira/PR sau khi Human duyệt</li>
             </ul>
+            <div class="ban-box"><strong>CẤM:</strong> Tự viết test case, tự chạy code test, tự đoán spec, tự cấp PASS.</div>
           </div>
+
+          <div class="card card-accent">
+            <span class="tier-badge tier-std">Standard · Producer</span>
+            <h3>2. qa-executor</h3>
+            <p style="font-size: 12.5px; color: var(--muted);">Người thiết kế &amp; thực thi</p>
+            <ul style="font-size: 12.5px;">
+              <li>Phân tích spec Shift-Left &amp; thiết kế test ISTQB</li>
+              <li>Xuất <code>01-test-cases.csv</code> (Excel/Sheets)</li>
+              <li>Chia nhóm <code>PAR-*</code> chạy song song + <code>SERIAL-SHARED</code></li>
+              <li>Đổi <code>Exec Status</code>, lưu raw evidence &amp; xuất <code>BUG-XX.html</code></li>
+            </ul>
+            <div class="ban-box"><strong>CẤM:</strong> Tự cấp Verdict, sửa code prod, dọn data trước Stage 03, tự đẩy Jira.</div>
+          </div>
+
+          <div class="card card-purple">
+            <span class="tier-badge tier-heavy">Heavy · Read-Only</span>
+            <h3>3. qa-reviewer-debugger</h3>
+            <p style="font-size: 12.5px; color: var(--muted);">Chuyên gia soi lỗi &amp; RCA</p>
+            <ul style="font-size: 12.5px;">
+              <li><strong>Bug Confirmation Gate:</strong> xác nhận chắc chắn <code>Product Bug</code> khi gặp FAIL</li>
+              <li><strong>Two-Pass PR Audit:</strong> Pass 1 săn bug prod, Pass 2 săn <strong>phantom tests</strong></li>
+              <li><strong>SRE RCA:</strong> 2–3 giả thuyết cạnh tranh có phép thử loại trừ</li>
+            </ul>
+            <div class="ban-box"><strong>CẤM:</strong> Sửa file code/test, chạy lệnh ghi DB/API, kết luận RCA bằng linh cảm.</div>
+          </div>
+
           <div class="card card-warn">
-            <h3>Full (~30% ticket rủi ro cao)</h3>
-            <ul>
-              <li>Payment / Money Math, Auth/RBAC, DB Migration, AI/LLM, Release lớn — đủ <strong>5 agents</strong> + PR Audit + Multi-Hypothesis RCA + Debrief.</li>
-              <li>Bảo vệ trạng thái dùng chung: <code>Precheck → Snapshot → Time-Box ≤ 15p → Verify → Restore &amp; Re-read</code>.</li>
+            <span class="tier-badge tier-std">Std→Heavy · Isolated</span>
+            <h3>4. qa-verifier</h3>
+            <p style="font-size: 12.5px; color: var(--muted);">Kiểm toán viên độc lập</p>
+            <ul style="font-size: 12.5px;">
+              <li>Chạy ở <strong>phiên cô lập 100%</strong> với executor</li>
+              <li>Đọc thẳng nguồn gốc (code, trace, SQL <code>RO-*</code>) theo <code>Case ID</code></li>
+              <li>Đổi Layer-2 <code>Verify Status</code></li>
+              <li>Khóa cứng Verdict &amp; <code>D/N·A/N·V/N·VA/A</code></li>
             </ul>
+            <div class="ban-box"><strong>CẤM:</strong> Dùng chung phiên với executor, chấm qua lời kể, cấp PASS khi V &lt; N.</div>
+          </div>
+
+          <div class="card card-ok">
+            <span class="tier-badge tier-light">Light/Std · Zero Shell</span>
+            <h3>5. qa-reporter</h3>
+            <p style="font-size: 12.5px; color: var(--muted);">Biên tập &amp; đúc kết tri thức</p>
+            <ul style="font-size: 12.5px;">
+              <li>Stage 03 (<code>light</code>): soạn Screen-1 Risk-First cho EM/Dev/PM</li>
+              <li>Chuẩn bị cặp AI SDLC <code>test-plan.md</code> + <code>qa-report.md</code> + Checklist 6 điểm</li>
+              <li>Stage 04 (<code>standard</code>): đề xuất <code>KNOWLEDGE.md</code> (<code>Expiry</code>), <code>RULES.md</code></li>
+            </ul>
+            <div class="ban-box"><strong>CẤM:</strong> Chạy shell/DB/git, sửa số liệu đã khóa, tự publish Jira/Slack/PR.</div>
           </div>
         </div>
       </div>
       <div class="slide-footer">
-        <span>Slide 4 / 10 · 4-Stage Pipeline &amp; Step 0 Onboarding</span>
-        <span>Chỉ làm phiền con người tại đúng 3 Batched Human Gates</span>
+        <span>Slide 4 / 12 · 5 Core Agents Charter Summary</span>
+        <span>Quy tắc leo thang: qa-executor (Standard) → qa-chief (Heavy, cấm đoán) → Human</span>
       </div>
     </section>
 
-    <!-- SLIDE 5 -->
-    <section class="slide" data-notes="Hai cải tiến giúp QA tiết kiệm thời gian thật sự mỗi ngày: (1) Cuối Stage 01 xuất sẵn 01-test-cases.csv mở trực tiếp trên Excel/Google Sheets có UTF-8 BOM nên tiếng Việt không bị lỗi font và chống CSV formula injection; (2) Stage 02 tự phân nhóm PAR-* để chạy song song nhiều luồng nhưng vẫn tách riêng SERIAL-SHARED để không giẫm chân dữ liệu.">
+    <!-- SLIDE 5: 12 MODULAR SKILLS -->
+    <section class="slide" data-notes="Agent là 'ai làm', còn Skill là 'SOP chuyên môn để làm chuẩn không sót bước'. Cả bộ có đúng 12 Modular Skills chia làm 4 cụm rất dễ nhớ: Điều phối & Thiết kế (3), Thực thi đa tầng (4), Audit/Debug/Bug HTML (3), và Báo cáo/Tri thức (2).">
+      <div>
+        <div class="slide-top">
+          <span class="pill">12 Modular Skills</span>
+          <span class="time-pill">05:00 – 06:30 · 1 phút 30 giây</span>
+        </div>
+        <h2>12 Skills Chuyên Môn: <span class="highlight">Agent Tự Nạp Đúng SOP</span> Theo Từng Chặng</h2>
+        <div class="grid-2" style="margin-top: 8px;">
+          <div class="card card-accent">
+            <h3>Cụm 1 · Điều phối &amp; Thiết kế (Stage 01)</h3>
+            <table class="compact">
+              <thead><tr><th>Skill</th><th>Ai gọi</th><th>Làm gì ngắn gọn</th></tr></thead>
+              <tbody>
+                <tr><td><code>run-ticket</code></td><td>chief</td><td>Chạy vòng đời 4 Stage (<code>fast-track</code>/<code>full</code>), Bước 0 Intake, lưu <code>RUN.md</code> để resume.</td></tr>
+                <tr><td><code>spec-refinement</code></td><td>executor</td><td>Đọc PRD/Code, tách nhãn <code>CONFIRMED</code> / <code>INFERRED</code> / <code>OPEN QUESTION</code> + <code>A1..An</code>.</td></tr>
+                <tr><td><code>test-case-design</code></td><td>executor</td><td>Áp dụng EP/BVA/Decision Table/State Transition, chia <code>PAR-*</code>, khóa <code>N</code> &amp; xuất CSV.</td></tr>
+              </tbody>
+            </table>
+
+            <h3 style="margin-top: 12px;">Cụm 2 · Thực thi Đa tầng (Stage 02)</h3>
+            <table class="compact">
+              <thead><tr><th>Skill</th><th>Ai gọi</th><th>Làm gì ngắn gọn</th></tr></thead>
+              <tbody>
+                <tr><td><code>api-testing</code></td><td>executor, verifier</td><td>Contract REST/GraphQL, schema, Auth/RBAC, idempotency, webhook retry, negative payload.</td></tr>
+                <tr><td><code>db-testing</code></td><td>executor, verifier</td><td>Check ACID, lock <code>FOR UPDATE</code>, làm tròn tiền tệ, đối chiếu bằng lệnh <code>RO-*</code>.</td></tr>
+                <tr><td><code>web-e2e-testing</code></td><td>executor, verifier</td><td>Playwright semantic locator, web-first assertion, lưu <code>trace.zip</code>, cấm <code>waitForTimeout</code>.</td></tr>
+                <tr><td><code>ai-system-testing</code></td><td>executor, verifier</td><td>Golden eval JSONL, RAG groundedness, prompt injection, PII refusal &amp; drift (CT-AI v2.0).</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card card-purple">
+            <h3>Cụm 3 · Audit, Debug &amp; Báo Bug (Stage 02)</h3>
+            <table class="compact">
+              <thead><tr><th>Skill</th><th>Ai gọi</th><th>Làm gì ngắn gọn</th></tr></thead>
+              <tbody>
+                <tr><td><code>pr-review-qa</code></td><td>reviewer</td><td>Review PR 2 lượt đối kháng: Pass 1 săn race/security bug, Pass 2 săn <strong>phantom tests</strong>.</td></tr>
+                <tr><td><code>root-cause-debug</code></td><td>reviewer</td><td>Dựng UTC timeline + 2–3 giả thuyết cạnh tranh để phân loại <code>Product Bug</code> vs <code>Test/Env/Spec</code>.</td></tr>
+                <tr><td><code>bug-reporting</code></td><td>executor, reviewer</td><td>Xác nhận bug thật → xuất <strong>HTML chuẩn ISTQB</strong> (data + ảnh + RCA) → hỏi Human đẩy Jira.</td></tr>
+              </tbody>
+            </table>
+
+            <h3 style="margin-top: 12px;">Cụm 4 · Báo cáo &amp; Tri thức sống (Stage 03–04)</h3>
+            <table class="compact">
+              <thead><tr><th>Skill</th><th>Ai gọi</th><th>Làm gì ngắn gọn</th></tr></thead>
+              <tbody>
+                <tr><td><code>test-reporting</code></td><td>reporter</td><td>Báo cáo Screen-1 Risk-First (<code>D/N·A/N·V/N·VA/A</code>) cho EM/Dev/PM + AI SDLC PR Delivery.</td></tr>
+                <tr><td><code>knowledge-debrief</code></td><td>reporter</td><td>Đúc kết Stage 04: đề xuất <code>HISTORY.md</code>, <code>KNOWLEDGE.md</code> (<code>Expiry</code>), <code>RULES.md</code> &amp; Golden Eval.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 5 / 12 · 12 Modular QA Skills Catalog</span>
+        <span>Mỗi Skill nằm gọn trong skills/&lt;name&gt;/SKILL.md kèm references/ chuyên sâu</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: END-TO-END AGENT CALL FLOW SVG DIAGRAM -->
+    <section class="slide" data-notes="Đây là slide xương sống của cả buổi demo — chỉ thẳng từng mũi tên AI gọi nhau qua 4 chặng: (1) Bước 0 chief hỏi Human đủ links/repo/.env; (2) Stage 01 executor gặp Open Question quay về hỏi chief trước, chief không đoán mà gom lên Gate 1; (3) Stage 02 executor chạy song song PAR-*, gặp FAIL gọi ngay reviewer-debugger xác nhận thật rồi mới xuất HTML hỏi Human Jira Gate; (4) Stage 03 chief mở PHIÊN ĐỘC LẬP cho verifier khóa số liệu → reporter soạn báo cáo → Human Gate 2 ký duyệt rồi mới dọn data & mở PR.">
+      <div>
+        <div class="slide-top">
+          <span class="pill">Sơ đồ Hoá Luồng Call Giữa Các Agent</span>
+          <span class="time-pill">06:30 – 08:30 · 2 phút</span>
+        </div>
+        <h2>AI Gọi Nhau Như Thế Nào Qua 4 Chặng? <span class="highlight">(End-to-End Call Flow)</span></h2>
+        <div class="svg-wrap">
+          <svg viewBox="0 0 1180 435" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ luồng call giữa 5 Core Agents qua 4 giai đoạn">
+            <defs>
+              <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+              <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+              </marker>
+              <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f87171" />
+              </marker>
+              <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+              </marker>
+            </defs>
+
+            <!-- Stage Columns Background -->
+            <rect x="10" y="10" width="205" height="415" rx="10" fill="#111c33" stroke="#26385f" />
+            <text x="112" y="32" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">BƯỚC 0 · INTAKE</text>
+
+            <rect x="227" y="10" width="235" height="415" rx="10" fill="#111c33" stroke="#26385f" />
+            <text x="344" y="32" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">STAGE 01 · ANALYZE &amp; DESIGN</text>
+
+            <rect x="474" y="10" width="275" height="415" rx="10" fill="#111c33" stroke="#26385f" />
+            <text x="611" y="32" text-anchor="middle" fill="#a5b4fc" font-size="12" font-weight="700">STAGE 02 · EXECUTE &amp; AUDIT</text>
+
+            <rect x="761" y="10" width="255" height="415" rx="10" fill="#111c33" stroke="#26385f" />
+            <text x="888" y="32" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">STAGE 03 · VERIFY &amp; REPORT</text>
+
+            <rect x="1028" y="10" width="142" height="415" rx="10" fill="#111c33" stroke="#26385f" stroke-dasharray="5,4" />
+            <text x="1099" y="32" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">STAGE 04 (OPT)</text>
+
+            <!-- STEP 0 NODES -->
+            <rect x="26" y="52" width="173" height="58" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5" />
+            <text x="112" y="75" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="700">HUMAN (QA Engineer)</text>
+            <text x="112" y="94" text-anchor="middle" fill="#cbd5e1" font-size="10.8">Gửi Ticket / PR / Spec</text>
+
+            <rect x="26" y="148" width="173" height="92" rx="8" fill="#2a1624" stroke="#f87171" stroke-width="1.8" />
+            <text x="112" y="170" text-anchor="middle" fill="#fca5a5" font-size="12.5" font-weight="700">qa-chief (Heavy)</text>
+            <text x="112" y="188" text-anchor="middle" fill="#e2e8f0" font-size="10.5">1. Route INDEX.md</text>
+            <text x="112" y="204" text-anchor="middle" fill="#e2e8f0" font-size="10.5">2. Hỏi thiếu Link/Repo/.env</text>
+            <text x="112" y="220" text-anchor="middle" fill="#e2e8f0" font-size="10.5">3. Chọn Fast-Track / Full</text>
+
+            <rect x="26" y="282" width="173" height="58" rx="8" fill="#0f2922" stroke="#34d399" />
+            <text x="112" y="305" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">CONTEXT.md &amp; DATA.md</text>
+            <text x="112" y="323" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Lưu path .env (0 secret)</text>
+
+            <!-- Arrows Step 0 -->
+            <line x1="112" y1="110" x2="112" y2="145" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-blue)" />
+            <path d="M 38 148 C 14 130, 14 115, 38 110" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-warn)" />
+            <text x="18" y="132" fill="#fbbf24" font-size="9.5" font-weight="700">Thiếu?</text>
+            <line x1="112" y1="240" x2="112" y2="279" stroke="#34d399" stroke-width="1.8" marker-end="url(#arr-ok)" />
+
+            <!-- STAGE 01 NODES -->
+            <rect x="245" y="148" width="198" height="92" rx="8" fill="#13294b" stroke="#38bdf8" stroke-width="1.8" />
+            <text x="344" y="170" text-anchor="middle" fill="#7dd3fc" font-size="12.5" font-weight="700">qa-executor (Standard)</text>
+            <text x="344" y="188" text-anchor="middle" fill="#e2e8f0" font-size="10.5">spec-refinement + test-case-design</text>
+            <text x="344" y="204" text-anchor="middle" fill="#e2e8f0" font-size="10.5">Chia nhóm PAR-* / SERIAL-SHARED</text>
+            <text x="344" y="220" text-anchor="middle" fill="#7dd3fc" font-size="10.5">Xuất .md + 01-test-cases.csv</text>
+
+            <rect x="245" y="52" width="198" height="58" rx="8" fill="#2d220e" stroke="#fbbf24" stroke-width="1.6" />
+            <text x="344" y="74" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">HUMAN GATE 1 (Batched)</text>
+            <text x="344" y="92" text-anchor="middle" fill="#cbd5e1" font-size="10.3">Chốt OQ + Scope N + Staging Plan</text>
+
+            <!-- Chief -> Executor Stage 01 -->
+            <line x1="199" y1="186" x2="242" y2="186" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-blue)" />
+            <!-- Executor -> Chief Open Question Escalation -->
+            <path d="M 245 215 L 202 215" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-warn)" />
+            <text x="223" y="232" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="700">OQ → Chief</text>
+            <!-- Chief/Executor -> Gate 1 -->
+            <path d="M 344 148 L 344 113" fill="none" stroke="#fbbf24" stroke-width="1.8" marker-end="url(#arr-warn)" />
+            <text x="394" y="134" text-anchor="middle" fill="#fbbf24" font-size="9.5">Chưa có nguồn?</text>
+
+            <!-- STAGE 02 NODES -->
+            <rect x="490" y="52" width="242" height="92" rx="8" fill="#13294b" stroke="#38bdf8" stroke-width="1.8" />
+            <text x="611" y="74" text-anchor="middle" fill="#7dd3fc" font-size="12.5" font-weight="700">qa-executor (Stage 02)</text>
+            <text x="611" y="92" text-anchor="middle" fill="#e2e8f0" font-size="10.5">Chạy song song PAR-API / UI / AI</text>
+            <text x="611" y="108" text-anchor="middle" fill="#e2e8f0" font-size="10.5">Đổi Exec Status + lưu evidence/</text>
+            <text x="611" y="124" text-anchor="middle" fill="#fca5a5" font-size="10.3">CẤM cleanup trước Stage 03!</text>
+
+            <rect x="490" y="182" width="242" height="84" rx="8" fill="#231942" stroke="#818cf8" stroke-width="1.8" />
+            <text x="611" y="204" text-anchor="middle" fill="#c7d2fe" font-size="12.5" font-weight="700">qa-reviewer-debugger (Heavy)</text>
+            <text x="611" y="222" text-anchor="middle" fill="#e2e8f0" font-size="10.5">1. Bug Confirmation Gate (RCA 2-3 H)</text>
+            <text x="611" y="238" text-anchor="middle" fill="#e2e8f0" font-size="10.5">2. Two-Pass PR Audit (Phantom Test)</text>
+            <text x="611" y="253" text-anchor="middle" fill="#a5b4fc" font-size="10">strict-read-only</text>
+
+            <rect x="490" y="302" width="242" height="82" rx="8" fill="#2b171b" stroke="#f87171" stroke-width="1.6" />
+            <text x="611" y="324" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="700">BUG-XX.html (ISTQB) → HUMAN</text>
+            <text x="611" y="342" text-anchor="middle" fill="#e2e8f0" font-size="10.4">Đủ Data + Ảnh chụp + RCA + Copy Jira</text>
+            <text x="611" y="358" text-anchor="middle" fill="#fde68a" font-size="10.4">Hỏi Human: Tạo Jira / Comment / Local?</text>
+            <text x="611" y="373" text-anchor="middle" fill="#94a3b8" font-size="9.8">(qa-chief chỉ đẩy Jira khi Human duyệt)</text>
+
+            <!-- Gate 1 -> Stage 02 -->
+            <line x1="443" y1="81" x2="487" y2="81" stroke="#34d399" stroke-width="2" marker-end="url(#arr-ok)" />
+            <text x="465" y="73" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="700">OK</text>
+
+            <!-- Executor <-> Reviewer Bug Gate -->
+            <line x1="575" y1="144" x2="575" y2="179" stroke="#f87171" stroke-width="2" marker-end="url(#arr-red)" />
+            <text x="536" y="166" text-anchor="middle" fill="#f87171" font-size="9.8" font-weight="700">Gặp FAIL</text>
+            <line x1="650" y1="182" x2="650" y2="147" stroke="#34d399" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-ok)" />
+            <text x="694" y="166" text-anchor="middle" fill="#6ee7b7" font-size="9.5">Test/Env fix</text>
+            <line x1="611" y1="266" x2="611" y2="299" stroke="#f87171" stroke-width="2" marker-end="url(#arr-red)" />
+            <text x="670" y="287" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="700">CONFIRMED Bug</text>
+
+            <!-- STAGE 03 NODES -->
+            <rect x="777" y="52" width="223" height="98" rx="8" fill="#2d2410" stroke="#fbbf24" stroke-width="2" />
+            <text x="888" y="73" text-anchor="middle" fill="#fde68a" font-size="12.5" font-weight="700">qa-verifier (ISOLATED)</text>
+            <text x="888" y="90" text-anchor="middle" fill="#e2e8f0" font-size="10.4">Phiên tách biệt + check-separation</text>
+            <text x="888" y="106" text-anchor="middle" fill="#e2e8f0" font-size="10.4">Đọc thẳng nguồn gốc theo Case ID</text>
+            <text x="888" y="122" text-anchor="middle" fill="#e2e8f0" font-size="10.4">Đổi Verify Status + Khóa Verdict</text>
+            <text x="888" y="138" text-anchor="middle" fill="#fde68a" font-size="10.2">check-coverage (D/N·A/N·V/N·VA/A)</text>
+
+            <rect x="777" y="188" width="223" height="82" rx="8" fill="#0f2922" stroke="#34d399" stroke-width="1.8" />
+            <text x="888" y="210" text-anchor="middle" fill="#6ee7b7" font-size="12.5" font-weight="700">qa-reporter (Light)</text>
+            <text x="888" y="228" text-anchor="middle" fill="#e2e8f0" font-size="10.4">Screen-1 Risk-First (EM/Dev/PM)</text>
+            <text x="888" y="244" text-anchor="middle" fill="#e2e8f0" font-size="10.4">AI SDLC test-plan + qa-report</text>
+            <text x="888" y="260" text-anchor="middle" fill="#6ee7b7" font-size="10">ZERO shell / DB / connector</text>
+
+            <rect x="777" y="306" width="223" height="78" rx="8" fill="#2d220e" stroke="#fbbf24" stroke-width="1.8" />
+            <text x="888" y="328" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">HUMAN GATE 2 (Sign-Off)</text>
+            <text x="888" y="346" text-anchor="middle" fill="#e2e8f0" font-size="10.4">1. Go/No-Go · 2. Duyệt GitHub PR</text>
+            <text x="888" y="362" text-anchor="middle" fill="#e2e8f0" font-size="10.4">3. qa-chief Cleanup &amp; Restore</text>
+
+            <!-- Stage 02 -> Stage 03 Verifier -->
+            <line x1="732" y1="98" x2="774" y2="98" stroke="#38bdf8" stroke-width="2" marker-end="url(#arr-blue)" />
+            <line x1="888" y1="150" x2="888" y2="185" stroke="#34d399" stroke-width="2" marker-end="url(#arr-ok)" />
+            <text x="938" y="172" text-anchor="middle" fill="#6ee7b7" font-size="9.5">Locked Facts</text>
+            <line x1="888" y1="270" x2="888" y2="303" stroke="#fbbf24" stroke-width="2" marker-end="url(#arr-warn)" />
+
+            <!-- FAIL loop back from Verifier to Stage 02 -->
+            <path d="M 888 52 L 888 38 L 611 38 L 611 49" fill="none" stroke="#f87171" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-red)" />
+            <text x="750" y="33" text-anchor="middle" fill="#fca5a5" font-size="9.8" font-weight="700">Verdict = FAIL / Phantom Test → Loop về Stage 02</text>
+
+            <!-- STAGE 04 NODES -->
+            <rect x="1038" y="188" width="122" height="86" rx="8" fill="#0f2922" stroke="#34d399" stroke-dasharray="4,3" />
+            <text x="1099" y="210" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">qa-reporter</text>
+            <text x="1099" y="226" text-anchor="middle" fill="#cbd5e1" font-size="10">(Standard Tier)</text>
+            <text x="1099" y="244" text-anchor="middle" fill="#e2e8f0" font-size="10">KNOWLEDGE (Expiry)</text>
+            <text x="1099" y="260" text-anchor="middle" fill="#e2e8f0" font-size="10">RULES &amp; HISTORY</text>
+
+            <rect x="1038" y="306" width="122" height="78" rx="8" fill="#2d220e" stroke="#fbbf24" stroke-dasharray="4,3" />
+            <text x="1099" y="330" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">HUMAN GATE 3</text>
+            <text x="1099" y="348" text-anchor="middle" fill="#cbd5e1" font-size="10">Duyệt ghi bộ nhớ</text>
+            <text x="1099" y="364" text-anchor="middle" fill="#cbd5e1" font-size="10">dài hạn (Full)</text>
+
+            <path d="M 1000 345 L 1016 345 L 1016 231 L 1035 231" fill="none" stroke="#34d399" stroke-width="1.7" stroke-dasharray="4,3" marker-end="url(#arr-ok)" />
+            <line x1="1099" y1="274" x2="1099" y2="303" stroke="#fbbf24" stroke-width="1.7" marker-end="url(#arr-warn)" />
+          </svg>
+        </div>
+        <div class="callout" style="margin-top: 8px;">
+          <strong>Fast-Track (~70% ticket nhỏ):</strong> Chỉ chạy <code>qa-chief</code> → <code>qa-executor</code> → <code>qa-verifier</code> (bỏ Stage 04), tự động nâng lên <strong>Full</strong> nếu gặp bug Critical/High hoặc flaky cần RCA.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Slide 6 / 12 · Agent-to-Agent Call Architecture</span>
+        <span>Mọi bước chuyển chặng đều được ghi vào RUN.md để resume bất kỳ lúc nào</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: CSV + PARALLEL SHARDING -->
+    <section class="slide" data-notes="Hai cơ chế giúp QA tăng tốc thực tế ngay từ Stage 01 & 02: xuất CSV mở thẳng trên Excel/Sheets cho PM/QA review nhanh, và chia nhóm chạy song song PAR-* có cô lập tài khoản & log file riêng để rút ngắn thời gian chạy mà không bị race condition giữa các test.">
       <div>
         <div class="slide-top">
           <span class="pill">Tăng tốc thực chiến · Stage 01 &amp; 02</span>
-          <span class="time-pill">06:30 – 08:00 · 1.5 phút</span>
+          <span class="time-pill">08:30 – 09:45 · 1 phút 15 giây</span>
         </div>
-        <h2>Review Test Case trên Excel &amp; <span class="highlight">Chạy Song Song Có Cô Lập (Parallel Sharding)</span></h2>
-        <div class="grid-2" style="margin-top: 16px;">
+        <h2>Review Test Case trên Excel &amp; <span class="highlight">Chạy Song Song Có Cô Lập (Parallel Shards)</span></h2>
+        <div class="grid-2" style="margin-top: 14px;">
           <div class="card card-accent">
             <h3>1. Dual Review Artifact: Markdown + CSV (Excel/Sheets)</h3>
             <ul>
-              <li><code>qa-executor</code> viết <code>01-plan-and-cases.md</code> đầy đủ kỹ thuật ISTQB (EP, BVA, Decision Table, State Transition).</li>
-              <li>Xuất tự động <strong><code>01-test-cases.csv</code></strong> qua <code>node scripts/qa-gate.mjs export-csv</code>:</li>
+              <li><code>qa-executor</code> viết <code>01-plan-and-cases.md</code> chuẩn ISTQB (EP, BVA, Decision Table, State Transition).</li>
+              <li>Xuất tự động <strong><code>01-test-cases.csv</code></strong> qua <code>qa-gate.mjs export-csv</code>:</li>
               <li><strong>UTF-8 BOM</strong> (mở Excel không bể dấu tiếng Việt) + <strong>chống Formula Injection</strong> (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>).</li>
               <li>QA/PM lọc theo Priority, Exec Group, Automation Decision và duyệt gọn 1 lần ở Gate 1.</li>
             </ul>
@@ -467,44 +742,44 @@
           <div class="card card-ok">
             <h3>2. Parallel Execution Shards (Tiết kiệm thời gian chạy)</h3>
             <ul>
-              <li>Mỗi test case được gắn nhãn <strong><code>Exec Group</code></strong> ngay từ Stage 01:</li>
+              <li>Mỗi test case được gắn <strong><code>Exec Group</code></strong> ngay từ Stage 01:</li>
               <li><strong>Chạy song song:</strong> <code>PAR-API</code> · <code>PAR-DB-RO</code> · <code>PAR-UI-1</code> · <code>PAR-UI-2</code> · <code>PAR-AI</code>.</li>
-              <li>Mỗi nhóm khóa <strong>tài khoản &amp; data riêng</strong> trong <code>DATA.md</code>, ghi log riêng <code>evidence/&lt;group&gt;-evd.jsonl</code> (không xung đột).</li>
-              <li><strong>Chạy tuần tự:</strong> <code>SERIAL-SHARED</code> cho mọi ca chạm feature flag / tồn kho dùng chung (sau khi chụp Snapshot).</li>
+              <li>Mỗi nhóm khóa <strong>tài khoản &amp; data riêng</strong> trong <code>DATA.md</code>, ghi riêng <code>evidence/&lt;group&gt;-evd.jsonl</code>.</li>
+              <li><strong>Chạy tuần tự:</strong> <code>SERIAL-SHARED</code> cho ca đụng feature flag / tồn kho dùng chung (sau khi chụp Snapshot).</li>
             </ul>
           </div>
         </div>
         <pre># Lệnh xuất Excel CSV tự động cho QA/PM review cuối Stage 01
-node scripts/qa-gate.mjs export-csv tickets/MS-204/01-plan-and-cases.md tickets/MS-204/01-test-cases.csv</pre>
+node scripts/qa-gate.mjs export-csv workspace-template/ticket-stages-01-to-04.md /tmp/01-test-cases.csv</pre>
       </div>
       <div class="slide-footer">
-        <span>Slide 5 / 10 · CSV Export &amp; Parallel Execution</span>
-        <span>Stage 02 ghi Layer-1 Exec Status (NOT RUN → PASS | FAIL | FLAKY | BLOCKED)</span>
+        <span>Slide 7 / 12 · CSV Export &amp; Parallel Sharding</span>
+        <span>Stage 02 ghi Layer-1 Exec Status: NOT RUN → PASS | FAIL | FLAKY | BLOCKED</span>
       </div>
     </section>
 
-    <!-- SLIDE 6 -->
-    <section class="slide" data-notes="Đây là quy trình bug reporting mà team Dev cực kỳ tôn trọng: Executor gặp Fail KHÔNG vội bắn lên Jira, mà gọi ngay Reviewer-Debugger chạy RCA xác nhận chắc chắn là Product Bug trước. Sau đó sinh 1 file HTML chuẩn ISTQB có đầy đủ test data, ảnh chụp, log/trace — rồi HỎI Human muốn tạo Jira mới, comment vào ticket nào, hay chỉ giữ local.">
+    <!-- SLIDE 8: BUG REPORTING HTML + JIRA GATE -->
+    <section class="slide" data-notes="Nhấn mạnh quy trình báo bug chuẩn ISTQB mới thêm: gặp FAIL gọi liền reviewer-debugger kiểm tra có chắc chắn bug thật không, rồi sinh 1 file HTML đẹp đầy đủ data + ảnh chụp + RCA + copy Jira — và luôn HỎI Human trước khi tạo ticket hay comment lên Jira.">
       <div>
         <div class="slide-top">
-          <span class="pill">Skill #12 · bug-reporting</span>
-          <span class="time-pill">08:00 – 09:30 · 1.5 phút</span>
+          <span class="pill">Skill #10 · bug-reporting (ISTQB)</span>
+          <span class="time-pill">09:45 – 11:00 · 1 phút 15 giây</span>
         </div>
         <h2>Bắt Bug Chuẩn ISTQB: <span class="highlight-warn">Xác Nhận Trước → Xuất HTML → Hỏi Human Jira Gate</span></h2>
-        <div class="flow" style="margin-top: 14px;">
+        <div class="flow" style="margin-top: 12px;">
           <div class="flow-step card-danger">
             <h3>1. Gặp FAIL</h3>
-            <p style="font-size: 13.5px;"><code>qa-executor</code> giữ nguyên raw evidence (ảnh chụp, trace, HTTP, SQL) — <strong>không cleanup</strong>.</p>
+            <p style="font-size: 13.5px;"><code>qa-executor</code> giữ nguyên raw evidence (ảnh chụp, trace, HTTP, SQL) — <strong>cấm cleanup</strong>.</p>
           </div>
           <div class="flow-arrow">→</div>
           <div class="flow-step card-purple">
             <h3>2. Kiểm định Bug Thật</h3>
-            <p style="font-size: 13.5px;">Gọi ngay <code>qa-reviewer-debugger</code> (2–3 giả thuyết) lọc sạch <code>Test/Env/Spec/Flaky</code> → cấp dấu <strong><code>CONFIRMED Product Bug</code></strong>.</p>
+            <p style="font-size: 13.5px;">Gọi ngay <code>qa-reviewer-debugger</code> (2–3 giả thuyết) loại trừ <code>Test/Env/Spec/Flaky</code> → cấp dấu <strong><code>CONFIRMED Product Bug</code></strong>.</p>
           </div>
           <div class="flow-arrow">→</div>
           <div class="flow-step card-accent">
             <h3>3. Artifact HTML ISTQB</h3>
-            <p style="font-size: 13.5px;">Xuất <code>bugs/BUG-XX.html</code> đủ <strong>11 trường chuẩn ISTQB</strong>: Severity/Priority, Test Data, Steps, Expected vs Actual, <strong>Ảnh chụp</strong>, Copy-Jira.</p>
+            <p style="font-size: 13.5px;">Xuất <code>bugs/BUG-XX.html</code> đủ <strong>11 khối ISTQB CTFL v4.0.1</strong>: Severity/Priority, Test Data, Steps, Expected vs Actual, <strong>Ảnh chụp</strong>, Copy-Jira.</p>
           </div>
           <div class="flow-arrow">→</div>
           <div class="flow-step card-ok">
@@ -513,24 +788,24 @@ node scripts/qa-gate.mjs export-csv tickets/MS-204/01-plan-and-cases.md tickets/
           </div>
         </div>
         <div class="callout callout-danger">
-          <strong>Hard Prohibition:</strong> Tuyệt đối không tự tạo Jira Issue hay tự comment lên ticket khi Human chưa chọn phương án <code>(1)</code> hoặc <code>(2)</code>. Không lưu token/password thật trong HTML (100% <code>&lt;REDACTED&gt;</code>).
+          <strong>Hard Prohibition:</strong> Tuyệt đối không tự tạo Jira Issue hay tự comment lên ticket trước khi Human chọn <code>(1)</code> hoặc <code>(2)</code>. 100% token/password trong HTML được redact thành <code>&lt;REDACTED&gt;</code>.
         </div>
       </div>
       <div class="slide-footer">
-        <span>Slide 6 / 10 · Verified Bug Triage &amp; ISTQB HTML Artifact</span>
+        <span>Slide 8 / 12 · Verified Bug Triage &amp; ISTQB HTML Artifact</span>
         <span>Chuẩn đối chiếu: ISTQB CTFL v4.0.1 §5.5 Defect Management</span>
       </div>
     </section>
 
-    <!-- SLIDE 7 -->
-    <section class="slide" data-notes="Điểm tạo nên sự khác biệt giữa QA dùng AI nghiệp dư và chuyên nghiệp nằm ở Stage 03: tách hẳn 2 lớp status (Exec Status của Executor vs Verify Status của Verifier độc lập), tách Coverage khỏi Pass Rate bằng 4 chỉ số D/N, A/N, V/N, VA/A — và dùng CLI qa-gate.mjs kiểm tra cơ học để AI không thể lách luật.">
+    <!-- SLIDE 9: INDEPENDENT VERIFIER & HONEST COVERAGE -->
+    <section class="slide" data-notes="Điểm khác biệt lớn nhất của QA Engineering chuẩn chỉnh: tách 2 lớp status (Exec Status vs Verify Status), tách Coverage khỏi Pass Rate bằng bộ 4 chỉ số D/N, A/N, V/N, VA/A — và ép buộc cơ học bằng CLI qa-gate.mjs để AI không thể tự chấm hay bịa số.">
       <div>
         <div class="slide-top">
           <span class="pill">Stage 03 · Independent Verification</span>
-          <span class="time-pill">09:30 – 11:00 · 1.5 phút</span>
+          <span class="time-pill">11:00 – 12:15 · 1 phút 15 giây</span>
         </div>
         <h2>Chống Xanh Giả: <span class="highlight">Phiên Độc Lập</span> &amp; <span class="highlight-ok">Honest Coverage (D/N · A/N · V/N · VA/A)</span></h2>
-        <div class="grid-2" style="margin-top: 14px;">
+        <div class="grid-2" style="margin-top: 12px;">
           <div class="card card-accent">
             <h3>Trạng thái 2 lớp (Không ghi đè nhau)</h3>
             <ul>
@@ -541,7 +816,7 @@ node scripts/qa-gate.mjs export-csv tickets/MS-204/01-plan-and-cases.md tickets/
           </div>
           <div class="card card-warn">
             <h3>Ví dụ thực tế chặn "100% Passed" ảo</h3>
-            <p style="font-size: 14px;">Ticket có <strong><code>N = 18</code></strong> ca: thiết kế đủ 18, automate 12, chạy 16 ca xanh — nhưng <code>qa-verifier</code> phát hiện <strong>2 phantom tests</strong> &amp; 2 ca manual <code>BLOCKED</code>:</p>
+            <p style="font-size: 13.8px;">Ticket có <strong><code>N = 18</code></strong> ca: thiết kế 18, automate 12, chạy 16 ca xanh — nhưng <code>qa-verifier</code> phát hiện <strong>2 phantom tests</strong> &amp; 2 ca manual <code>BLOCKED</code>:</p>
             <ul>
               <li><code>D/N = 18/18</code> · <code>A/N = 12/18</code></li>
               <li><strong><code>V/N = 14/18 (77.8%)</code></strong> · <strong><code>VA/A = 10/12 (83.3%)</code></strong></li>
@@ -549,25 +824,25 @@ node scripts/qa-gate.mjs export-csv tickets/MS-204/01-plan-and-cases.md tickets/
             </ul>
           </div>
         </div>
-        <div class="grid-4" style="margin-top: 14px;">
-          <div class="metric-box"><div class="metric-val" style="font-size: 22px;">check-routing</div><div class="metric-label">Khóa 5 Agents · 12 Skills</div></div>
-          <div class="metric-box"><div class="metric-val" style="font-size: 22px;">check-separation</div><div class="metric-label">Chặn SELF_REVIEW</div></div>
-          <div class="metric-box"><div class="metric-val" style="font-size: 22px;">check-coverage</div><div class="metric-label">Chặn READY khi V &lt; N</div></div>
-          <div class="metric-box"><div class="metric-val" style="font-size: 22px;">check-knowledge</div><div class="metric-label">Bắt tri thức EXPIRED</div></div>
+        <div class="grid-4" style="margin-top: 12px;">
+          <div class="metric-box"><div class="metric-val" style="font-size: 20px;">check-routing</div><div class="metric-label">Khóa 5 Agents · 12 Skills</div></div>
+          <div class="metric-box"><div class="metric-val" style="font-size: 20px;">check-separation</div><div class="metric-label">Chặn SELF_REVIEW</div></div>
+          <div class="metric-box"><div class="metric-val" style="font-size: 20px;">check-coverage</div><div class="metric-label">Chặn READY khi V &lt; N</div></div>
+          <div class="metric-box"><div class="metric-val" style="font-size: 20px;">check-knowledge</div><div class="metric-label">Bắt tri thức EXPIRED</div></div>
         </div>
       </div>
       <div class="slide-footer">
-        <span>Slide 7 / 10 · Separation of Duties &amp; Executable Quality Gate</span>
+        <span>Slide 9 / 12 · Separation of Duties &amp; Executable Quality Gate</span>
         <span>Zero external npm dependencies — chạy trực tiếp trên Node.js 22+</span>
       </div>
     </section>
 
-    <!-- SLIDE 8 -->
-    <section class="slide" data-notes="Chuyển sang terminal + trình duyệt để DEMO TRỰC TIẾP đúng 2 phút! Chạy 3 lệnh ngắn gọn: (1) npm test cho team thấy 12/12 gate tests xanh, (2) chạy thử check-separation trùng session & check-coverage V < N để thấy CLI báo lỗi đỏ chặn ngay tại chỗ, (3) mở tab istqb-bug-report-template.html cho team xem giao diện Bug Report HTML thật.">
+    <!-- SLIDE 10: LIVE DEMO -->
+    <section class="slide" data-notes="Chuyển sang Terminal và Tab 2 trên trình duyệt để DEMO TRỰC TIẾP 1.5 phút: (1) npm test chạy xanh 12/12 Gate tests, (2) chạy check-separation trùng session & check-coverage V < N để team thấy CLI chặn đỏ ngay lập tức, (3) chuyển tab mở istqb-bug-report-template.html cho team xem tận mắt.">
       <div>
         <div class="slide-top">
           <span class="pill">Live Demo · Terminal &amp; Browser</span>
-          <span class="time-pill">11:00 – 13:00 · 2 phút</span>
+          <span class="time-pill">12:15 – 13:45 · 1 phút 30 giây</span>
         </div>
         <h2>Live Demo: <span class="highlight-ok">Chạy Gate CLI Thật</span> &amp; <span class="highlight">Mở HTML Bug Report</span></h2>
         <div class="grid-2" style="margin-top: 12px;">
@@ -581,7 +856,7 @@ node scripts/qa-gate.mjs check-separation \
   --producer-session s1 --verifier-session s1 \
   --producer-agent qa-executor --verifier-agent qa-verifier
 
-# 3. Giả lập V = 16 < N = 18 mà đòi READY -> BỊ CHẶN NGAY
+# 3. Giả lập V = 16 &lt; N = 18 mà đòi READY -> BỊ CHẶN NGAY
 node scripts/qa-gate.mjs check-coverage \
   --n 18 --d 18 --a 12 --v 16 --va 12 --verdict READY</pre>
           </div>
@@ -601,75 +876,75 @@ node scripts/qa-gate.mjs check-coverage \
         </div>
       </div>
       <div class="slide-footer">
-        <span>Slide 8 / 10 · 2-Minute Live Demo Script</span>
-        <span>Mẹo demo: Mở sẵn Terminal tại thư mục testing-with-ai trước giờ họp</span>
+        <span>Slide 10 / 12 · Live Demo Walkthrough</span>
+        <span>Mẹo demo: Mở sẵn Terminal tại testing-with-ai và tab HTML Bug Report trước giờ họp</span>
       </div>
     </section>
 
-    <!-- SLIDE 9 -->
-    <section class="slide" data-notes="Nhấn mạnh tính mở và bền vững: team mình ai dùng Claude Code, Codex hay Antigravity đều xài chung ĐÚNG 1 bộ kit này mà không bị khóa vào 1 vendor. Đồng thời giới thiệu tùy chọn AI SDLC PR Delivery (đẩy test-plan.md + qa-report.md lên GitHub qua worktree) và Living Knowledge Base có hạn sử dụng Expiry.">
+    <!-- SLIDE 11: CROSS-TOOL & AI SDLC -->
+    <section class="slide" data-notes="Điểm chốt về khả năng mở rộng cho cả team: không bị khóa vào 1 công cụ AI nào (Claude Code, Codex, Antigravity dùng chung 1 bộ file), có sẵn luồng xuất tài liệu AI SDLC lên GitHub PR qua worktree, và bộ nhớ KNOWLEDGE.md có hạn sử dụng Expiry chống tri thức lỗi thời.">
       <div>
         <div class="slide-top">
           <span class="pill">Đa Công Cụ · AI SDLC · Tri Thức Sống</span>
-          <span class="time-pill">13:00 – 14:00 · 1 phút</span>
+          <span class="time-pill">13:45 – 14:25 · 40 giây</span>
         </div>
         <h2>1 Bộ Kit Chạy Đa Công Cụ + <span class="highlight">AI SDLC PR</span> + <span class="highlight-ok">Knowledge Có Hạn Dùng</span></h2>
-        <div class="grid-3" style="margin-top: 16px;">
+        <div class="grid-3" style="margin-top: 14px;">
           <div class="card card-accent">
             <h3>Cross-Tool Ready</h3>
             <ul>
               <li><strong>Claude Code:</strong> đọc <code>CLAUDE.md</code></li>
               <li><strong>OpenAI Codex:</strong> đọc <code>AGENTS.md</code></li>
               <li><strong>Google Antigravity:</strong> đọc <code>GEMINI.md</code></li>
-              <li>Cả 3 dùng chung <code>RULES.md</code>, <code>agents/</code>, <code>skills/</code> &amp; <code>scripts/qa-gate.mjs</code>.</li>
+              <li>Dùng chung 100% <code>RULES.md</code>, <code>agents/</code>, <code>skills/</code> &amp; <code>scripts/qa-gate.mjs</code>.</li>
             </ul>
           </div>
           <div class="card card-purple">
             <h3>AI SDLC GitHub PR Delivery</h3>
             <ul>
-              <li><code>qa-reporter</code> đọc lại ticket &amp; Spec SHA, soạn cặp <code>test-plan.md</code> + <code>qa-report.md</code> + <strong>Checklist 6 điểm</strong>.</li>
-              <li>Evidence nặng lưu ngoài Git, chỉ gắn link <code>#TC-ID</code>.</li>
+              <li><code>qa-reporter</code> đọc lại ticket &amp; Spec SHA, soạn <code>test-plan.md</code> + <code>qa-report.md</code> + <strong>Checklist 6 điểm</strong>.</li>
+              <li>Evidence nặng lưu ngoài Git, gắn link <code>#TC-ID</code>.</li>
               <li>Sau <strong>Human Gate 2</strong>, <code>qa-chief</code> mở <code>git worktree</code> tạo PR (không tự merge).</li>
             </ul>
           </div>
           <div class="card card-ok">
             <h3>Living Knowledge Base</h3>
             <ul>
-              <li>Tách rời <strong>QA Agent Kit</strong> dùng chung với <strong>Project Workspace</strong> (tránh rò rỉ dữ liệu chéo dự án).</li>
+              <li>Tách rời <strong>Kit dùng chung</strong> với <strong>Project Workspace</strong> (0 rò rỉ dữ liệu chéo dự án).</li>
               <li>Mọi mục <code>KNOWLEDGE.md</code> bắt buộc có <code>Source</code>, <code>Re-verify</code> và <strong><code>Expiry</code> (30–90 ngày)</strong> — tự động quét quá hạn.</li>
             </ul>
           </div>
         </div>
       </div>
       <div class="slide-footer">
-        <span>Slide 9 / 10 · Cross-Tool &amp; Long-Term Governance</span>
-        <span>Xem chi tiết setup 5 phút tại docs/02-multi-tool-setup.md</span>
+        <span>Slide 11 / 12 · Cross-Tool &amp; Long-Term Governance</span>
+        <span>Xem hướng dẫn setup 5 phút tại docs/02-multi-tool-setup.md</span>
       </div>
     </section>
 
-    <!-- SLIDE 10 -->
-    <section class="slide" data-notes="Chốt lại bằng lộ trình áp dụng thực tế trong 3 tuần để team không bị ngợp, rồi mở Q&A. Nhắc mọi người repo đã public sẵn tại github.com/anhdang28/testing-with-ai để clone về thử ngay hôm nay.">
+    <!-- SLIDE 12: ROADMAP & Q&A -->
+    <section class="slide" data-notes="Chốt lại bằng lộ trình 3 tuần nhẹ nhàng để team không bị ngợp, rồi mời mọi người Q&A. Nhắc repo đã public sẵn để clone về thử ngay chiều nay.">
       <div>
         <div class="slide-top">
           <span class="pill">Lộ trình Áp dụng &amp; Q&amp;A</span>
-          <span class="time-pill">14:00 – 15:00 · 1 phút</span>
+          <span class="time-pill">14:25 – 15:00 · 35 giây</span>
         </div>
         <h2>Bắt Đầu Từ Tuần Này: <span class="highlight-ok">Nhỏ → Chắc → Chuẩn Hóa</span></h2>
-        <div class="grid-3" style="margin-top: 18px;">
+        <div class="grid-3" style="margin-top: 16px;">
           <div class="card card-accent">
             <h3>Tuần 1 · Pilot Fast-Track</h3>
             <p>Copy <code>workspace-template/</code> cho 1 dự án, điền Bước 0 (links/repo/<code>.env</code>), chạy thử <code>fast-track</code> trên 2–3 ticket thường ngày + xuất <code>01-test-cases.csv</code>.</p>
           </div>
           <div class="card card-warn">
-            <h3>Tuần 2 · Bật Verification &amp; HTML Bug</h3>
-            <p>Áp dụng phiên độc lập <code>qa-verifier</code>, chạy <code>qa-gate.mjs</code> trước khi gửi báo cáo, và dùng luồng xác nhận bug + <code>BUG-XX.html</code> chuẩn ISTQB.</p>
+            <h3>Tuần 2 · Bật Verifier &amp; HTML Bug</h3>
+            <p>Áp dụng phiên độc lập <code>qa-verifier</code>, chạy <code>qa-gate.mjs</code> trước khi báo cáo, và dùng luồng xác nhận bug + <code>BUG-XX.html</code> chuẩn ISTQB.</p>
           </div>
           <div class="card card-ok">
             <h3>Tuần 3 · Nuôi Tri Thức &amp; AI SDLC</h3>
             <p>Bật Stage 04 Debrief cập nhật <code>KNOWLEDGE.md</code> (có <code>Expiry</code>), thu thập Golden Tickets và mở PR tài liệu <code>test-plan.md</code> / <code>qa-report.md</code>.</p>
           </div>
         </div>
-        <div class="callout callout-ok" style="margin-top: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div class="callout callout-ok" style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
           <div>
             <strong>Public Repository (Clone &amp; Try Today):</strong><br />
             <code>https://github.com/anhdang28/testing-with-ai</code>
@@ -681,7 +956,7 @@ node scripts/qa-gate.mjs check-coverage \
         </div>
       </div>
       <div class="slide-footer">
-        <span>Slide 10 / 10 · Next Steps &amp; Q&amp;A</span>
+        <span>Slide 12 / 12 · Next Steps &amp; Q&amp;A</span>
         <span>Sibling repo cho ôn thi &amp; kiểm thử hệ thống AI: anhdang28/AI-testing</span>
       </div>
     </section>
@@ -696,7 +971,7 @@ node scripts/qa-gate.mjs check-coverage \
     <div class="controls">
       <button id="prevBtn" type="button">← Trước</button>
       <button id="nextBtn" type="button" class="primary">Tiếp →</button>
-      <span id="counter" style="font-size: 13.5px; font-weight: 700; margin-left: 6px;">1 / 10</span>
+      <span id="counter" style="font-size: 13.5px; font-weight: 700; margin-left: 6px;">1 / 12</span>
     </div>
     <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
     <div class="controls">
