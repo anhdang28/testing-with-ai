@@ -30,7 +30,7 @@
 2. Mở sẵn **Tab 2 trình duyệt:** `skills/bug-reporting/references/istqb-bug-report-template.html` (để bấm chuyển tab show giao diện Bug Report HTML ngay ở phút 12).
 3. Mở sẵn **1 cửa sổ Terminal** tại thư mục gốc `testing-with-ai` và chuẩn bị sẵn 3 lệnh live demo:
    ```bash
-   # Lệnh 1: Toàn bộ bộ kiểm chứng & 12/12 Gate tests PASS
+   # Lệnh 1: Toàn bộ bộ kiểm chứng & 15/15 Gate tests PASS
    npm test
 
    # Lệnh 2: Demo CLI bắt sống SELF_REVIEW (trùng session -> exit code != 0)
@@ -38,9 +38,9 @@
      --producer-session s1 --verifier-session s1 \
      --producer-agent qa-executor --verifier-agent qa-verifier
 
-   # Lệnh 3: Demo CLI chặn READY giả khi V < N (16/18 -> READY_BLOCKED)
+   # Lệnh 3: Demo CLI chặn READY giả khi có 1 P1 FAIL dù V = N (exit code != 0)
    node scripts/qa-gate.mjs check-coverage \
-     --n 18 --d 18 --a 12 --v 16 --va 12 --verdict READY
+     --n 8 --d 8 --a 8 --v 8 --va 8 --failed 1 --p1-failed 1 --verdict READY
    ```
 
 ---

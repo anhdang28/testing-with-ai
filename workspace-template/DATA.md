@@ -3,7 +3,24 @@
 > [!CAUTION]
 > **Tuyệt đối không lưu mật khẩu thật, API token, private key hay dữ liệu cá nhân (PII) của người dùng thật trong file này.** Mọi thông tin đăng nhập phải tham chiếu qua biến môi trường (environment variables) được quản lý bởi secret manager của team.
 
-File `DATA.md` quản lý tài khoản kiểm thử, quy tắc đặt tên dữ liệu cô lập và cơ chế khóa tài khoản (Account Locking) nhằm triệt tiêu lỗi tranh chấp dữ liệu (test data race condition) khi nhiều người hoặc nhiều luồng automation chạy song song.
+File `DATA.md` quản lý tài khoản kiểm thử, tham chiếu file `.env` cục bộ, ánh xạ nhóm chạy song song (`Exec Group`) và cơ chế khóa tài khoản nhằm triệt tiêu lỗi tranh chấp dữ liệu khi chạy song song.
+
+---
+
+## 0. Tham chiếu File `.env` cục bộ & Phân bổ Nhóm Song song (`Step 0 Intake`)
+
+| Environment | Local `.env` Path *(NGOÀI Git)* | Required Env Variable Names *(KHÔNG ghi giá trị thật)* | Owner |
+| :--- | :--- | :--- | :--- |
+| `local` | `.env.local` | `LOCAL_API_URL`, `LOCAL_BUYER_PAR_API_TOKEN`, `LOCAL_BUYER_SERIAL_TOKEN` | QA Engineer |
+| `staging` | `.env.staging` | `STAGING_API`, `MINISHOP_QA_STD01_PASS`, `MINISHOP_QA_STD02_PASS`, `MINISHOP_QA_VIP01_PASS`, `MINISHOP_QA_RO_TOKEN` | QA Lead |
+
+| Exec Group | Mode | Dedicated Account Alias | Evidence Shard Output |
+| :--- | :---: | :--- | :--- |
+| `PAR-API` | Parallel | `acc_std_01` | `evidence/PAR-API-evd.jsonl` |
+| `PAR-DB-RO` | Parallel | `acc_ro_auditor` | `evidence/PAR-DB-RO-evd.jsonl` |
+| `PAR-UI-1` / `PAR-UI-2` | Parallel | `acc_std_02` / `acc_vip_01` | `evidence/PAR-UI-1-evd.jsonl` |
+| `PAR-AI` | Parallel | `acc_std_01` *(read/eval only)* | `evidence/PAR-AI-evd.jsonl` |
+| `SERIAL-SHARED` | Sequential *(after Snapshot)* | `acc_std_01` *(Exclusive Lock)* | `evidence/SERIAL-SHARED-evd.jsonl` |
 
 ---
 

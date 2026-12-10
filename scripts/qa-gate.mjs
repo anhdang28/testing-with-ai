@@ -339,10 +339,12 @@ function formatPercentage(numerator, denominator) {
 
 /**
  * Gate 3: Validates honest coverage metrics (D/N, A/N, V/N, VA/A) and blocks
- * READY verdict when V < N or N === 0. Never returns "100%" for zero denominators.
- * @param {{ n: number, d: number, a: number, v: number, va: number, verdict?: string }} params
+ * READY/PASS verdicts when V < N, N === 0, or any failure exists, and blocks
+ * PARTIAL/READY WITH RISKS when P0/P1 failures exist.
+ * Never returns "100%" for zero denominators.
+ * @param {{ n: number, d: number, a: number, v: number, va: number, failed?: number, p0Failed?: number, p1Failed?: number, verdict?: string }} params
  */
-export function checkCoverage({ n, d, a, v, va, verdict } = {}) {
+export function checkCoverage({ n, d, a, v, va, failed = 0, p0Failed = 0, p1Failed = 0, verdict } = {}) {
   const errors = [];
   const counts = { n, d, a, v, va };
 
@@ -352,14 +354,28 @@ export function checkCoverage({ n, d, a, v, va, verdict } = {}) {
     }
   }
 
+  const failureCounts = { failed, p0Failed, p1Failed };
+  for (const [key, val] of Object.entries(failureCounts)) {
+    if (typeof val !== 'number' || !Number.isInteger(val) || val < 0) {
+      errors.push(`Failure count "${key}" must be a non-negative integer (got ${JSON.stringify(val)}).`);
+    }
+  }
+
   if (errors.length === 0) {
     if (n < 0) errors.push(`Invariant violated: n (${n}) must be >= 0.`);
     if (d < 0 || d > n) errors.push(`Invariant violated: d (${d}) must satisfy 0 <= d <= n (${n}).`);
     if (a < 0 || a > n) errors.push(`Invariant violated: a (${a}) must satisfy 0 <= a <= n (${n}).`);
+    if (a > d) errors.push(`Invariant violated: a (${a}) must satisfy a <= d (${d}).`);
     if (v < 0 || v > n) errors.push(`Invariant violated: v (${v}) must satisfy 0 <= v <= n (${n}).`);
     if (va < 0 || va > a) errors.push(`Invariant violated: va (${va}) must satisfy 0 <= va <= a (${a}).`);
     if (va > v) errors.push(`Invariant violated: va (${va}) must satisfy va <= v (${v}).`);
+    if (failed > n) errors.push(`Invariant violated: failed (${failed}) must satisfy failed <= n (${n}).`);
+    if (p0Failed + p1Failed > n) {
+      errors.push(`Invariant violated: p0Failed + p1Failed (${p0Failed + p1Failed}) must satisfy <= n (${n}).`);
+    }
   }
+
+  const effectiveFailed = errors.length === 0 ? Math.max(failed, p0Failed + p1Failed) : 0;
 
   const metrics =
     errors.length === 0
@@ -369,6 +385,9 @@ export function checkCoverage({ n, d, a, v, va, verdict } = {}) {
           a,
           v,
           va,
+          failed: effectiveFailed,
+          p0Failed,
+          p1Failed,
           dOverN: formatPercentage(d, n),
           aOverN: formatPercentage(a, n),
           vOverN: formatPercentage(v, n),
@@ -386,6 +405,15 @@ export function checkCoverage({ n, d, a, v, va, verdict } = {}) {
         errors.push(`READY_BLOCKED: Cannot issue ${normalizedVerdict} verdict when N === 0 (no scoped test cases verified).`);
       } else if (v < n) {
         errors.push(`READY_BLOCKED: Cannot issue ${normalizedVerdict} verdict when V (${v}) < N (${n}) (V/N = ${metrics.vOverN}).`);
+      }
+      if (effectiveFailed > 0) {
+        errors.push(`READY_BLOCKED: Cannot issue ${normalizedVerdict} verdict when failed (${effectiveFailed}) > 0.`);
+      }
+    } else if ((normalizedVerdict === 'READY WITH RISKS' || normalizedVerdict === 'PARTIAL') && metrics !== null) {
+      if (p0Failed > 0 || p1Failed > 0) {
+        errors.push(
+          `HIGH_PRIORITY_FAIL_BLOCKED: Cannot issue ${normalizedVerdict} when P0/P1 failures exist (p0Failed=${p0Failed}, p1Failed=${p1Failed}).`,
+        );
       }
     }
   }
@@ -536,9 +564,8 @@ const FORMULA_TRIGGER_RE = /^[\t\r]*[=+\-@]/;
 
 function sanitizeCsvCell(rawCell) {
   let text = String(rawCell ?? '').trim();
-  if (/^`[^`]+`$/.test(text)) {
-    text = text.slice(1, -1).trim();
-  }
+  // Strip inline Markdown code ticks and bold markers for clean Excel / Google Sheets viewing
+  text = text.replace(/`([^`]+)`/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').trim();
   if (FORMULA_TRIGGER_RE.test(text)) {
     text = `'${text}`;
   }
@@ -677,8 +704,8 @@ Subcommands:
   check-separation --producer-session <id> --verifier-session <id> --producer-agent <name> --verifier-agent <name>
       Enforce producer vs independent verifier (qa-verifier) separation of duties.
 
-  check-coverage --n <int> --d <int> --a <int> --v <int> --va <int> [--verdict <READY|READY WITH RISKS|NOT READY|BLOCKED>]
-      Validate honest coverage invariants (D/N, A/N, V/N, VA/A) and block READY when V < N or N === 0.
+  check-coverage --n <int> --d <int> --a <int> --v <int> --va <int> [--failed <int>] [--p0-failed <int>] [--p1-failed <int>] [--verdict <PASS|PARTIAL|FAIL|READY|READY WITH RISKS|NOT READY|BLOCKED>]
+      Validate honest coverage invariants (D/N, A/N, V/N, VA/A, A <= D), block READY/PASS when V < N, N === 0, or failed > 0, and block PARTIAL/READY WITH RISKS on P0/P1 failures.
 
   check-knowledge <filePath> [--date YYYY-MM-DD]
       Check KNOWLEDGE.md tables for expired or missing/invalid ISO Expiry dates.
@@ -720,6 +747,9 @@ export function runCli(argv = process.argv.slice(2)) {
         a: parseOptionalInt(flags.a),
         v: parseOptionalInt(flags.v),
         va: parseOptionalInt(flags.va),
+        failed: parseOptionalInt(flags.failed) ?? 0,
+        p0Failed: parseOptionalInt(flags['p0-failed']) ?? 0,
+        p1Failed: parseOptionalInt(flags['p1-failed']) ?? 0,
         verdict: flags.verdict,
       });
       break;

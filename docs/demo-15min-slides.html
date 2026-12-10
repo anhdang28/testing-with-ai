@@ -838,7 +838,7 @@ node scripts/qa-gate.mjs export-csv workspace-template/ticket-stages-01-to-04.md
     </section>
 
     <!-- SLIDE 10: LIVE DEMO -->
-    <section class="slide" data-notes="Chuyển sang Terminal và Tab 2 trên trình duyệt để DEMO TRỰC TIẾP 1.5 phút: (1) npm test chạy xanh 12/12 Gate tests, (2) chạy check-separation trùng session & check-coverage V < N để team thấy CLI chặn đỏ ngay lập tức, (3) chuyển tab mở istqb-bug-report-template.html cho team xem tận mắt.">
+    <section class="slide" data-notes="Chuyển sang Terminal và Tab 2 trên trình duyệt để DEMO TRỰC TIẾP 1.5 phút: (1) npm test chạy xanh 15/15 Gate tests, (2) chạy check-separation trùng session & check-coverage V < N hoặc có P1 FAIL để team thấy CLI chặn đỏ ngay lập tức, (3) chuyển tab mở istqb-bug-report-template.html cho team xem tận mắt.">
       <div>
         <div class="slide-top">
           <span class="pill">Live Demo · Terminal &amp; Browser</span>
@@ -848,7 +848,7 @@ node scripts/qa-gate.mjs export-csv workspace-template/ticket-stages-01-to-04.md
         <div class="grid-2" style="margin-top: 12px;">
           <div class="card card-accent">
             <h3>Demo 1 — Chặn tự chấm &amp; chặn READY giả trên Terminal</h3>
-            <pre># 1. Kiểm chứng toàn bộ Kit + 12/12 Gate Tests
+            <pre># 1. Kiểm chứng toàn bộ Kit + 15/15 Gate Tests
 npm test
 
 # 2. Giả lập SELF_REVIEW (trùng session) -> BỊ CHẶN NGAY
@@ -856,9 +856,9 @@ node scripts/qa-gate.mjs check-separation \
   --producer-session s1 --verifier-session s1 \
   --producer-agent qa-executor --verifier-agent qa-verifier
 
-# 3. Giả lập V = 16 &lt; N = 18 mà đòi READY -> BỊ CHẶN NGAY
+# 3. Giả lập V = 8/8 nhưng có 1 P1 FAIL mà đòi READY -> BỊ CHẶN NGAY
 node scripts/qa-gate.mjs check-coverage \
-  --n 18 --d 18 --a 12 --v 16 --va 12 --verdict READY</pre>
+  --n 8 --d 8 --a 8 --v 8 --va 8 --failed 1 --p1-failed 1 --verdict READY</pre>
           </div>
           <div class="card card-ok">
             <h3>Demo 2 — Mở 2 Artifact Trực Quan Cho Team QA</h3>

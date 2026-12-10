@@ -35,8 +35,8 @@ Sắp xếp sự kiện theo trục thời gian `UTC` để nhìn thấy mối q
 | UTC Timestamp | Component | Observed Event | Evidence Ref |
 | :--- | :--- | :--- | :--- |
 | `09:12:01.102` | `Playwright` | Gửi `POST /api/v1/checkout/apply-voucher` (`code=SALE10`) | `trace.zip#act-14` |
-| `09:12:01.185` | `API Gateway` | Trả `409 Conflict` (`VOUCHER_EXHAUSTED`), `req_id=req_7a1c` | `evd.jsonl#L42` |
-| `09:12:01.160` | `Worker #2` | Song song tiêu thụ cùng mã `SALE10` dùng chung trong seed data | `ci-log-worker2.txt#L88` |
+| `09:12:01.185` | `API Gateway` | Trả `409 Conflict` (`VOUCHER_EXHAUSTED`), `req_id=req_7a1c` | `PAR-API-evd.jsonl (caseId: TC-04, req_7a1c)` |
+| `09:12:01.160` | `Worker #2` | Song song tiêu thụ cùng mã `SALE10` dùng chung trong seed data | `ci-log-worker2.txt (ts: 09:12:01.160)` |
 
 ## Phase 3 — Competing Hypotheses & Systematic Elimination
 
@@ -44,9 +44,9 @@ Luôn hình thành **2–3 giả thuyết cạnh tranh** để tránh thiên ki�
 
 | ID | Giả thuyết (Hypothesis) | Tín hiệu xác nhận (Confirming Signal) | Phép thử loại trừ (Proof) | Kết quả |
 | :--- | :--- | :--- | :--- | :--- |
-| **H1** | **Product Bug:** API tính sai `used_count` khi áp voucher. | Chạy đơn lẻ với voucher mới vẫn trả `409`. | Tạo voucher riêng `SALE10_ISO_1`, gọi 1 request duy nhất -> nhận `200 OK`. | **Eliminated** |
-| **H2** | **Test Issue (Shared Fixture):** 2 Playwright worker dùng chung 1 mã `SALE10` có `usage_limit=1`. | Log CI cho thấy 2 worker cùng gửi `SALE10` trong cùng giây; chạy `--workers=1` Pass 100%. | Đối chiếu timestamp `worker-1` & `worker-2` khớp chính xác; cô lập mã theo worker -> `--repeat-each=10` Pass 10/10. | **Confirmed** |
-| **H3** | **Env Issue:** Cache Redis trên staging không được clear giữa các run. | `used_count` trong DB là `0` nhưng Redis trả `1`. | Kiểm tra read-only SQL: `used_count = 1` khớp thời điểm `worker-2` chạy. | **Eliminated** |
+| **H1** | **Product Bug:** API tính sai `used_count` khi áp voucher. | Chạy đơn lẻ với voucher mới vẫn trả `409`. | Tạo voucher riêng `SALE10_ISO_1`, gọi 1 request duy nhất -> nhận `200 OK`. | **`RULED OUT`** |
+| **H2** | **Test Issue (Shared Fixture):** 2 Playwright worker dùng chung 1 mã `SALE10` có `usage_limit=1`. | Log CI cho thấy 2 worker cùng gửi `SALE10` trong cùng giây; chạy `--workers=1` Pass 100%. | Đối chiếu timestamp `worker-1` & `worker-2` khớp chính xác; cô lập mã theo worker -> `--repeat-each=10` Pass 10/10. | **`CONFIRMED`** |
+| **H3** | **Env Issue:** Cache Redis trên staging không được clear giữa các run. | `used_count` trong DB là `0` nhưng Redis trả `1`. | Kiểm tra read-only SQL: `used_count = 1` khớp thời điểm `worker-2` chạy. | **`RULED OUT`** |
 
 ## Phase 4 — Failure Classification Contract
 
@@ -69,7 +69,7 @@ Một cuộc điều tra chỉ hoàn tất khi trả lời được: **"Làm sao
 - Ghi nhận bài học có giá trị lâu dài cho bước [`../knowledge-debrief/SKILL.md`](../knowledge-debrief/SKILL.md).
 
 ## Guardrails
-- [ ] Đã trích dẫn bằng chứng cụ thể (log line, trace action, SQL output) trước khi kết luận.
-- [ ] Đã kiểm tra và loại trừ ít nhất 2 giả thuyết cạnh tranh.
-- [ ] Đã phân biệt rõ giữa triệu chứng (symptom) và nguyên nhân gốc (root cause).
-- [ ] Có hành động phòng ngừa tái diễn cụ thể, khả thi.
+- [ ] Đã trích dẫn bằng chứng cụ thể neo bền vững (`file :: symbol()` cho source code — cấm số dòng trần trên code; dùng `caseId` + `ts`, `request_id`, hoặc `trace.zip#act-xx` cho artifact log bất biến).
+- [ ] Đã kiểm tra và loại trừ ít nhất 2 giả thuyết cạnh tranh (nhãn chuẩn `CONFIRMED` / `RULED OUT`).
+- [ ] Khi phân loại `Test Issue`, đã kiểm toán luôn các assertion khác trong cùng harness để chặn lỗi xanh giả ẩn (`?? 0`, `undefined === undefined`).
+- [ ] Đã phân biệt rõ giữa triệu chứng (symptom) và nguyên nhân gốc (root cause), kèm hành động phòng ngừa tái diễn cụ thể.

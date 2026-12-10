@@ -63,9 +63,9 @@ Mỗi phát hiện phải có đủ 5 trường:
 - **Failure Mechanism**: Chuỗi sự kiện cụ thể dẫn tới bug/race condition (ví dụ: 2 request đồng thời trên `MiniShop` vượt giới hạn 1 voucher/user)
 - **Concrete Verification Test**: Kịch bản kiểm chứng đề xuất (kèm input biên) để `qa-executor` bổ sung
 
-### 3.2. Mode B — SRE Root-Cause Report
-- **Incident Anchor**: `Case ID`, `build_sha`, `timestamp (UTC)`, `request_id` / `order_id`
-- **Correlated Timeline**: Dòng thời gian đồng bộ giữa Client/UI → API Gateway → App Log (`RO-03`) → DB State (`RO-02`)
+### 3.2. Mode B — SRE Root-Cause Report & Bug Confirmation Gate
+- **Incident Anchor**: `Case ID`, `build_sha`, `timestamp (UTC)`, `request_id` / `order_id` *(với môi trường `local-ephemeral` / `:memory:` không có persistent infra hoặc chính lỗi là thiếu `request_id`, ghi rõ `N/A — ephemeral run` và đối chiếu bằng source trace + file oracle snapshot JSON)*
+- **Correlated Timeline**: Dòng thời gian đồng bộ giữa Client/UI → API Gateway → App Log (`RO-03`) → DB State (`RO-02` / oracle JSON)
 - **Competing Hypotheses Table**:
 
 | Hypothesis | Cơ chế giả định | Bằng chứng ủng hộ | Phép thử loại trừ (Falsification Test) | Kết luận (`CONFIRMED` / `RULED OUT`) |
@@ -73,7 +73,8 @@ Mỗi phát hiện phải có đủ 5 trường:
 | `H1` | Lỗi làm tròn 1đ khi cộng dồn voucher | HTTP 400 HMAC mismatch trên đơn `99,999đ` | So sánh `total_amount` DB vs payload ký HMAC | `CONFIRMED` |
 | `H2` | Sai secret key trên `staging` | — | Đơn chẵn `100,000đ` vẫn ký HMAC thành công | `RULED OUT` |
 
-- **Root Cause & Blast Radius**: Nguyên nhân gốc đã chứng minh + phạm vi ảnh hưởng tới các luồng khác
+- **Bug Confirmation Gate Handoff**: Khóa rõ quyết định **`APPROVE BUG-XX.html`** (kèm `Severity` / `Priority`, `file :: symbol()`, blast radius) hoặc **`REJECT — DO NOT REPORT`** (nếu là `Test Issue` / `Env Issue` / `Spec Gap`).
+- **Sibling / Phantom Assertion Audit *(Bắt buộc khi phân loại `Test Issue`)***: Khi phát hiện `FAIL` do lỗi script test, bắt buộc quét nhanh toàn bộ assertion còn lại trong cùng case và các case lân cận cùng harness để bắt các lỗi xanh giả ẩn (ví dụ `?? 0` hoặc so sánh 2 trường `undefined === undefined`).
 
 ### 3.3. Mode C — Go/No-Go Trade-Off Memo
 - **Hidden Assumptions Exposed**: Liệt kê các giả định nguy hiểm đang ẩn sau quyết định ship gấp

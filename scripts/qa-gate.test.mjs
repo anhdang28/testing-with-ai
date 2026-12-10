@@ -15,7 +15,7 @@ import {
 
 const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-describe('QA Gate Enforcement Suite (GATE-01 .. GATE-12)', () => {
+describe('QA Gate Enforcement Suite (GATE-01 .. GATE-15)', () => {
   it('GATE-01: checkSeparation passes for distinct producer and qa-verifier sessions', () => {
     const res = checkSeparation({
       producerSession: 'sess-exec-101',
@@ -280,5 +280,36 @@ describe('QA Gate Enforcement Suite (GATE-01 .. GATE-12)', () => {
     const noTable = exportTestCasesToCsv('# Plan without any test case table\n\nJust notes.');
     assert.equal(noTable.ok, false);
     assert.ok(noTable.errors.length > 0);
+  });
+
+  it('GATE-13: checkCoverage rejects A > D invariant violation', () => {
+    const res = checkCoverage({ n: 10, d: 6, a: 8, v: 6, va: 6 });
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('a <= d')));
+  });
+
+  it('GATE-14: checkCoverage blocks READY/PASS when failed > 0 (even if V === N) and blocks PARTIAL on P0/P1 failures', () => {
+    const fakeReady = checkCoverage({ n: 8, d: 8, a: 8, v: 8, va: 8, failed: 1, p1Failed: 1, verdict: 'READY' });
+    assert.equal(fakeReady.ok, false);
+    assert.ok(fakeReady.errors.some((e) => e.includes('READY_BLOCKED')));
+
+    const fakePartial = checkCoverage({ n: 8, d: 8, a: 8, v: 8, va: 8, failed: 1, p1Failed: 1, verdict: 'PARTIAL' });
+    assert.equal(fakePartial.ok, false);
+    assert.ok(fakePartial.errors.some((e) => e.includes('HIGH_PRIORITY_FAIL_BLOCKED')));
+
+    const honestFail = checkCoverage({ n: 8, d: 8, a: 8, v: 7, va: 7, failed: 1, p1Failed: 1, verdict: 'FAIL' });
+    assert.equal(honestFail.ok, true);
+    assert.equal(honestFail.verdict, 'FAIL');
+  });
+
+  it('GATE-15: exportTestCasesToCsv strips inline Markdown backticks and bold markers cleanly', () => {
+    const md = `| Case ID | Scenario | Expected |
+| :--- | :--- | :--- |
+| \`TC-01\` | Call \`POST /api/orders\` with **qty=1** | Returns \`201\` and **balanced=true** |
+`;
+    const res = exportTestCasesToCsv(md);
+    assert.equal(res.ok, true);
+    const lines = res.csv.slice(1).trimEnd().split('\r\n');
+    assert.equal(lines[1], 'TC-01,Call POST /api/orders with qty=1,Returns 201 and balanced=true');
   });
 });

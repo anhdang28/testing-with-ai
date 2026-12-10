@@ -10,6 +10,22 @@
 
 ---
 
+## 0. Step 0 — Pre-Flight Resource Onboarding Checklist (`qa-chief`)
+
+> [!IMPORTANT]
+> Trước khi bắt đầu Stage 01, `qa-chief` kiểm tra bảng này. Nếu thiếu mục bắt buộc → dừng hỏi Human gom 1 lần rồi lưu lại tại đây để tái sử dụng cho các ticket sau.
+
+| Resource Type | Link / Local Path (Placeholder) | Branch / Revision | Status |
+| :--- | :--- | :--- | :---: |
+| **PRD / Spec / Wiki** | `https://docs.minishop.example/specs/checkout-v2` | `rev-2026-04-01` | `READY` |
+| **Figma / UI Design** | `https://figma.minishop.example/file/checkout-ui` | `v2.4` | `READY` |
+| **OpenAPI / Contract** | `repo://minishop-backend/docs/openapi.yaml` | `main` | `READY` |
+| **Backend / Frontend Repos** | `repo://minishop-backend`, `repo://minishop-web` | `main` | `READY` |
+| **Jira / Issue Tracker Key** | `MS` *(ví dụ `MS-204`)* | — | `READY` |
+| **Local `.env` Reference** | Xem bảng `.env` tại [DATA.md](./DATA.md) *(0 secret thô trong Git)* | — | `READY` |
+
+---
+
 ## 1. Bản đồ môi trường (Environments)
 
 | Environment | Base URL (Placeholder) | Purpose | Data Mutability | Shared State Risk | Allowed Agents |

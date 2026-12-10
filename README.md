@@ -96,7 +96,7 @@ flowchart TD
 ## 4. Chạy Kiểm Chứng & Gate CLI Ngay (`Node.js 22+`, Zero External Dependencies)
 
 ```bash
-# 1. Chạy toàn bộ bộ kiểm định cấu trúc (links, Mermaid, frontmatter, sanitization) + 12/12 Gate CLI tests
+# 1. Chạy toàn bộ bộ kiểm định cấu trúc (links, Mermaid, frontmatter, sanitization) + 15/15 Gate CLI tests
 npm test
 
 # 2. Kiểm tra tính toàn vẹn của 5 Agents · 4 Stages · 12 Skills

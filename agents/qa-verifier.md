@@ -55,9 +55,9 @@ flowchart TD
 
 | Verdict | Điều kiện bắt buộc để khóa | Quyền chuyển bước tiếp |
 | :--- | :--- | :--- |
-| **`PASS`** | `V == N` (100% Confirmed Scope đã được xác minh độc lập), `0` ca `FAIL`/`BLOCKED`/`UNVERIFIED`, không phát hiện phantom test, mọi lệnh `RO-*` khớp kỳ vọng. | Chuyển `qa-reporter` (hoặc trình Human Gate 2 ở `fast-track`). |
-| **`PARTIAL`** | Toàn bộ ca `P0/P1` trong phạm vi trọng yếu đều `VERIFIED-PASS`, nhưng `V < N` (có ca `P2/P3` bị `BLOCKED`/`Deferred`/`UNVERIFIED` hoặc phụ thuộc sandbox bảo trì). Mọi khoảng trống phải được liệt kê tường minh theo `Case ID`. | Chuyển `qa-reporter` đặt danh sách `UNVERIFIED`/rủi ro lên **Màn hình 1** → Human Gate 2 quyết định Go/No-Go. |
-| **`FAIL`** | Có >= 1 ca `P0/P1` bị `FAIL`, phát hiện bug `Critical/High`, phát hiện **phantom test** che giấu lỗi, dữ liệu bị cleanup sớm làm mất bằng chứng trọng yếu, hoặc sai `build_sha`. | **Chặn phát hành**; vòng ngược về `qa-chief` → Stage 02 khắc phục và xác minh lại. |
+| **`PASS`** *(Release: `READY`)* | `V == N` (100% Confirmed Scope đã được xác minh độc lập), `0` ca `FAIL`/`BLOCKED`/`UNVERIFIED`, không phát hiện phantom test, mọi lệnh `RO-*` khớp kỳ vọng. | Chuyển `qa-reporter` (hoặc trình Human Gate 2 ở `fast-track`). |
+| **`PARTIAL`** *(Release: `READY WITH RISKS` / `BLOCKED`)* | Toàn bộ ca `P0/P1` trong phạm vi trọng yếu đều `VERIFIED-PASS`, nhưng `V < N` (có ca `P2/P3` bị `BLOCKED`/`Deferred`/`UNVERIFIED` hoặc phụ thuộc sandbox bảo trì). Mọi khoảng trống phải được liệt kê tường minh theo `Case ID`. | Chuyển `qa-reporter` đặt danh sách `UNVERIFIED`/rủi ro lên **Màn hình 1** → Human Gate 2 quyết định Go/No-Go. |
+| **`FAIL`** *(Release: `NOT READY`)* | Có >= 1 ca `P0/P1` bị `FAIL`, phát hiện bug `Critical/High`, phát hiện **phantom test** che giấu lỗi, dữ liệu bị cleanup sớm làm mất bằng chứng trọng yếu, hoặc sai `build_sha`. | **Chặn phát hành**; vòng ngược về `qa-chief` → Stage 02 khắc phục và xác minh lại. |
 
 ---
 
@@ -67,9 +67,16 @@ flowchart TD
 
 1. **Honest Coverage Metrics (4 chỉ số bắt buộc)**:
    - **`D/N`** = **Designed / Confirmed Scope (N)** — Tỷ lệ phạm vi đã thiết kế test case.
-   - **`A/N`** = **Automated / Confirmed Scope (N)** — Tỷ lệ phạm vi đã được tự động hóa thật (loại trừ phantom tests!).
-   - **`V/N`** = **Verified / Confirmed Scope (N)** — Tỷ lệ phạm vi đã được `qa-verifier` xác minh độc lập từ bằng chứng gốc (tính cả manual + automated đã verify).
+   - **`A/N`** = **Automated (Claimed) / Confirmed Scope (N)** — Tổng số ca có mã automation trong phạm vi (`A <= D <= N`); giữ nguyên cả các ca auto bị bác bỏ trong `A` để `VA/A` phản ánh trung thực tỷ lệ automation đạt chuẩn (không che giấu phantom test).
+   - **`V/N`** = **Verified / Confirmed Scope (N)** — Tỷ lệ phạm vi đã được `qa-verifier` xác minh độc lập từ bằng chứng gốc (tính cả `VERIFIED-PASS` và `VERIFIED-FAIL` vì bug thật đã được chứng minh độc lập; **không tính** `UNVERIFIED` hay `REJECTED-PHANTOM`).
    - **`VA/A`** = **Verified-by-Automation / Automated (A)** — Tỷ lệ ca automation thực sự được xác minh độ tin cậy (không fake-green, chạy trên đúng `build_sha`, có raw artifact hợp lệ).
+
+2. **Rubric phân định Layer-2 `Verify Status` & Quy tắc kiểm toán OQ**:
+   - **`VERIFIED-PASS` / `VERIFIED-FAIL`**: Assertion chính xác khớp Oracle + có raw artifact không bị cleanup sớm + đúng `build_sha`.
+   - **`UNVERIFIED`**: Test có chạy thật nhưng bằng chứng bị xóa sớm, thiếu trường bắt buộc, hoặc assertion lỏng / chưa chạy đúng biên trọng yếu (ví dụ chỉ kiểm tra `discount > 0` thay vì công thức chính xác & biên BVA).
+   - **`REJECTED-PHANTOM`**: Assertion rỗng (`toBeDefined`), mock luôn hàm đang test, `?? 0` / `undefined === undefined` che lỗi, hoặc nuốt exception.
+   - **Spot-check Stage 01 OQ:** Kiểm tra ngẫu nhiên các câu `OPEN QUESTION` mà `qa-chief` tự chốt từ code — xác nhận trích dẫn `file :: symbol()` & mã trạng thái khớp mã nguồn thật.
+   - **Ranh giới ghi file Stage 03:** `qa-verifier` giữ `strict-read-only` tuyệt đối với mã nguồn, test code, Stage 01–02 và môi trường; chỉ ghi/khóa phần Verdict của `03-verdict-report.md` (hoặc trả khối Verdict nguyên văn cho `qa-chief` lưu nếu chạy trong sandbox chỉ đọc).
 
 2. **Raw Execution Breakdown (Tách biệt hoàn toàn khỏi Coverage)**:
    - `PASS: <x>` | `FAIL: <y>` | `FLAKY: <z>` | `BLOCKED: <b>` | `NOT RUN: <r>` (Tổng phải khớp chặt với `D` và giải trình mọi chênh lệch so với `N`).
