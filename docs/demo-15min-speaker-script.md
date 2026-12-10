@@ -1,53 +1,52 @@
-# Kịch Bản Chia Sẻ 15 Phút — Testing with AI (QA Chia Sẻ Với Team Dev)
+# Kịch Bản Trình Bày 15 Phút — Technical Demo: Testing with AI
 
 > [!TIP]
-> **Tone buổi chia sẻ:** Kỹ sư nói chuyện với kỹ sư — **không lý thuyết hàn lâm**, không dạy Dev xài AI (vì Dev đã rất giỏi AI rồi!). Tập trung thẳng vào: **(1) Những lỗi "test xanh giả" cực tinh vi mà AI hay tạo ra**, **(2) Cách QA test với AI bổ sung gì so với cách Dev đang test**, **(3) Giảm gì · Tăng test case gì · Báo cáo cuối rõ ra sao**, và **(4) Demo thật 2 phút**.
-> - Mở bản PDF 16:9 (10 trang): [demo-15min-slides.pdf](./demo-15min-slides.pdf)
-> - Hoặc mở bản HTML tương tác (phím `F` toàn màn hình, `S` ghi chú, `T` đồng hồ 15p): [demo-15min-slides.html](./demo-15min-slides.html)
+> - Bản PDF 16:9 (10 trang): [demo-15min-slides.pdf](./demo-15min-slides.pdf)
+> - Bản HTML tương tác (phím `F` toàn màn hình, `S` bật ghi chú, `T` đồng hồ đếm ngược 15:00): [demo-15min-slides.html](./demo-15min-slides.html)
 
 ---
 
-## 1. Phân Bổ Nhịp Nói 15 Phút (10 Slides Gọn)
+## 1. Phân Bổ Thời Lượng 15 Phút (10 Slides)
 
-| Phút | Slide | Nói gì cho Dev nghe cuốn? |
+| Phút | Slide | Trọng tâm trình bày |
 | :---: | :---: | :--- |
-| `00:00–00:45` | **Slide 1** | Mở đầu thẳng thắn: *"Anh em Dev xài AI code rất nhanh rồi — hôm nay mình chia sẻ góc nhìn QA: tại sao AI test xanh vẫn lọt bug và cách mình dựng bộ Agent Kit để tránh bẫy."* |
-| `00:45–02:30` | **Slide 2** | **Show 2 dòng code thật vừa bắt sống:** `(res.approvedDiscountPercent ?? 0) <= 10` và `before.orderCount === after.orderCount` (sai tên field nên `0 <= 10` & `undefined === undefined` tự PASS!). Thêm 3 bẫy: Same-Context Bias, tự bịa Spec, và "100% Passed" ảo. |
-| `02:30–04:00` | **Slide 3** | **Bảng so sánh Dev AI Testing vs QA AI Testing:** Nhấn mạnh bổ sung cho nhau — Dev tối ưu tốc độ verify implementation, QA đứng góc nhìn đối kháng để săn biên khó, kiểm chứng phiên độc lập, và lọc bug giả. |
-| `04:00–05:30` | **Slide 4** | **5 Agents như RBAC + 12 Skills gọn:** Chỉ rõ ai được ghi, ai read-only, ai zero-shell, và vì sao chỉ dùng model `Heavy` ở chỗ cần suy luận sâu (`qa-chief`, `qa-reviewer-debugger`, `qa-verifier` khi tranh chấp). |
-| `05:30–07:00` | **Slide 5** | **Cây thư mục thực tế:** Tách đôi Kit dùng chung (Claude Code / Codex / Antigravity) với Workspace dự án (chỉ lưu path `.env`, không rác repo code, không lộ secret). |
-| `07:00–09:00` | **Slide 6** | **Sơ đồ SVG các Agent gọi nhau qua 4 chặng:** Nhấn mạnh `Fast-Track` (~70% ticket nhỏ chỉ 3 bước, không cồng kềnh), `FAIL → reviewer-debugger` lọc bug giả trước khi báo Dev, và `qa-verifier` phiên cô lập. |
-| `09:00–10:30` | **Slide 7** | **Giảm gì & Tăng gì:** Giảm spam bug giả, giảm ping lắt nhắt, chạy song song `PAR-*` tiết kiệm thời gian; tăng phủ các ca dễ lọt (biên tiền lẻ, idempotency `200`/`409`, race condition, AuthZ `403`, DB oracle, AI injection). |
-| `10:30–11:45` | **Slide 8** | **Đầu ra cho Dev & PM:** `BUG-XX.html` (chỉ có khi chắc chắn bug thật, kèm `curl` repro 1 dòng, ảnh chụp, file/hàm nghi ngờ, hỏi Human trước khi tạo Jira) + Final Report 10 giây hiểu ngay (`D/N · A/N · V/N · VA/A` + GitHub PR). |
-| `11:45–13:45` | **Slide 9** | **LIVE DEMO 2 phút:** Kể kết quả chạy smoke thật hôm qua (bắt 1 bug giả `TC-05`, 2 phantom assertions, 1 assert lỏng `TC-02`, 1 bug thật `TC-07`), chạy 3 lệnh Terminal CLI + mở tab `istqb-bug-report-template.html`. |
-| `13:45–15:00` | **Slide 10** | **Phối hợp Dev × QA từ sprint tới & Q&A:** Xin góp ý trực tiếp từ anh em Dev! |
+| `00:00–00:45` | **Slide 1** | Giới thiệu phạm vi buổi demo: 4 điểm mù của AI testing, ranh giới phối hợp Dev–QA, kiến trúc 5 Agents · 12 Skills và kết quả kiểm chứng thực tế. |
+| `00:45–02:30` | **Slide 2** | Trình bày minh chứng Phantom Assertion từ smoke run (`approvedDiscountPercent ?? 0 <= 10`, `orderCount === orderCount`), Same-Context Bias, Silent Guessing và độ phủ ảo. |
+| `02:30–04:00` | **Slide 3** | So sánh trực diện Developer AI Testing và QA Multi-Agent Testing theo 6 tiêu chí: mục tiêu, đầu vào, chiều sâu test cases, cơ chế xác minh, xử lý FAIL và sản phẩm đầu ra. |
+| `04:00–05:30` | **Slide 4** | Kiến trúc phân quyền tối thiểu: 5 Core Agents (Heavy / Standard / Light + giới hạn quyền cứng) và 4 cụm 12 Modular Skills. |
+| `05:30–07:00` | **Slide 5** | Cấu trúc tệp thực tế: tách biệt QA Agent Kit dùng chung (Claude Code / OpenAI Codex / Google Antigravity) với Project Workspace cô lập (chỉ tham chiếu `.env`, không lưu secret). |
+| `07:00–09:00` | **Slide 6** | Sơ đồ luồng tương tác 4 chặng: Bước 0 Onboarding, `Fast-Track` (~70% ticket) vs `Full` (~30%), leo thang `OPEN QUESTION`, Bug Confirmation Gate và phiên cô lập `qa-verifier`. |
+| `09:00–10:30` | **Slide 7** | Minh họa trên ticket `MS-204`: bảng `01-test-cases.csv` thể hiện phần mở rộng độ phủ (Idempotency `409`, biên `49,999/50,000`, IDOR `403`, DB Oracle, Prompt Injection) và 3 nhóm ma sát được cắt giảm. |
+| `10:30–11:45` | **Slide 8** | Minh họa 2 sản phẩm bàn giao: `BUG-01.html` (kèm RCA anchor, lệnh `curl` tái hiện, Human Jira Gate) và Screen-1 Final Report (`D/N · A/N · V/N · VA/A`, blockers, Release Sign-Off). |
+| `11:45–13:45` | **Slide 9** | **Live Demo (2 phút):** Chạy 3 lệnh CLI (`check-separation`, `check-coverage`, `npm test`) và mở trực tiếp `istqb-bug-report-template.html`. |
+| `13:45–15:00` | **Slide 10** | Mô hình phối hợp Dev × QA cho sprint kế tiếp và phần Q&A kỹ thuật. |
 
 ---
 
-## 2. 3 Lệnh Live Demo Terminal (Slide 9)
+## 2. Lệnh Demo Trực Tiếp Trên Terminal (Slide 9)
 
 ```bash
-# 1. Toàn bộ validator + 15/15 Gate Tests PASS
+# 1. Xác thực toàn bộ bộ kit và 15/15 Gate CLI tests
 npm test
 
-# 2. Thử tự làm tự chấm (trùng session) -> CLI chặn ngay (SELF_REVIEW)
+# 2. Kiểm tra cơ chế chặn SELF_REVIEW khi trùng phiên Producer/Verifier
 node scripts/qa-gate.mjs check-separation \
   --producer-session s1 --verifier-session s1 \
   --producer-agent qa-executor --verifier-agent qa-verifier
 
-# 3. Thử V=8/8 nhưng có 1 P1 FAIL mà đòi READY -> CLI chặn ngay (READY_BLOCKED)
+# 3. Kiểm tra cơ chế chặn READY khi vẫn tồn tại P1 FAIL (dù V === N)
 node scripts/qa-gate.mjs check-coverage \
   --n 8 --d 8 --a 8 --v 8 --va 8 --failed 1 --p1-failed 1 --verdict READY
 ```
 
 ---
 
-## 3. 5 Câu Hỏi Dev Hay Hỏi Nhất & Cách Đáp Gọn
+## 3. Dự Kiến Câu Hỏi Kỹ Thuật (Q&A)
 
-| Dev hỏi | Đáp ngắn, thẳng vào kỹ thuật |
+| Câu hỏi | Hướng trả lời trọng tâm |
 | :--- | :--- |
-| **1. "Sao không để 1 agent chạy hết cho nhanh, bày 5 agent làm gì?"** | Vì chính lỗi **Same-Context Bias** ở Slide 2: khi 1 session vừa viết vừa verify, nó bỏ qua chính phantom assertion nó vừa sinh. Tách phiên `qa-verifier` là cách duy nhất bắt sống mấy lỗi kiểu `undefined === undefined`. Còn bug fix nhỏ thì chạy `Fast-Track` rất gọn (chỉ 3 bước). |
-| **2. "Cơ chế này có làm chậm tốc độ merge PR của Dev không?"** | Không — `Fast-Track` chạy song song `PAR-*` cực nhanh; chỉ ticket chạm tiền, Auth, Migration hoặc AI mới bật `Full`. Ngược lại còn giúp Dev đỡ tốn thời gian debug bug giả. |
-| **3. "Dev tự viết unit/integration test bằng AI rồi thì QA còn cần làm gì?"** | Dev test sâu ở tầng implementation/unit; QA tập trung **Spec vs Code, biên nghiệp vụ, AuthZ cross-user, race condition, DB reconciliation**, và review ngược Pass 2 xem bộ test có xanh giả không. |
-| **4. "Lưu link tài liệu và `.env` cho AI có lộ secret không?"** | Workspace tách riêng ngoài repo code; `DATA.md` chỉ ghi **đường dẫn `.env` local + tên biến**, tuyệt đối không lưu giá trị secret, và có script quét leak tự động. |
-| **5. "Dev dùng bộ này hỗ trợ tự review PR của mình được không?"** | Quá được! Có thể mượn riêng skill `pr-review-qa` (Pass 2 săn phantom test) hoặc `qa-gate.mjs` dùng trực tiếp trên Claude Code / Codex / Antigravity. |
+| **1. Vì sao cần tách 5 Agents thay vì dùng 1 phiên duy nhất?** | Phiên đơn dễ dính Same-Context Bias và tự bỏ qua phantom assertions do chính nó sinh ra. Tách `qa-verifier` sang phiên độc lập kết hợp `qa-gate.mjs` là cơ chế kiểm soát khách quan; các ticket nhỏ vẫn chạy gọn ở chế độ `Fast-Track` (3 chặng). |
+| **2. Quy trình này có làm chậm chu kỳ merge PR không?** | Không. Khoảng 70% ticket chạy `Fast-Track` kèm thực thi song song theo nhóm `PAR-*`; đồng thời cổng `qa-reviewer-debugger` loại bỏ false-positive bugs giúp giảm thời gian điều tra không cần thiết của Dev. |
+| **3. Khi Dev đã dùng AI viết unit/integration test, phạm vi của QA nằm ở đâu?** | Dev tối ưu độ chính xác ở tầng hàm và implementation; QA tập trung đối chiếu Spec–Code, kiểm thử biên nghiệp vụ, phân quyền chéo (IDOR), concurrency, đối soát DB read-only và kiểm toán Pass 2 phát hiện phantom tests. |
+| **4. Cơ chế kiểm soát bí mật (`.env`, token) khi dùng với AI?** | Workspace dự án tách hoàn toàn khỏi repo mã nguồn; `DATA.md` chỉ lưu đường dẫn `.env` cục bộ và tên biến môi trường, không lưu giá trị bí mật; bộ validator tự động quét mẫu secret trước khi commit. |
+| **5. Đội ngũ Dev có thể tái sử dụng thành phần nào trong repo?** | Có thể tái sử dụng trực tiếp skill `pr-review-qa` (kiểm toán Pass 2) và công cụ CLI `scripts/qa-gate.mjs` trên cả Claude Code, OpenAI Codex và Google Antigravity. |
