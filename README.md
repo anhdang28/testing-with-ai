@@ -83,7 +83,7 @@ flowchart TD
 
 | Tài liệu | Mục đích sử dụng |
 | :--- | :--- |
-| **[docs/demo-15min-slides.html](./docs/demo-15min-slides.html)** | **Slide tương tác 15 phút (12 slides)** — show sẵn cấu trúc file, 5 Agents, 12 Skills, sơ đồ SVG luồng AI call nhau qua 4 chặng; phím `←`/`→`, `S` (Speaker Notes), `T` (đồng hồ 15p), `F` (Fullscreen), xuất PDF |
+| **[docs/demo-15min-slides.html](./docs/demo-15min-slides.html)** *(+ [PDF](./docs/demo-15min-slides.pdf))* | **Slide tương tác 15 phút (12 slides 16:9)** — show sẵn cấu trúc file, 5 Agents, 12 Skills, sơ đồ SVG luồng AI call nhau qua 4 chặng; kèm bản **PDF 12 trang** sẵn sàng gửi/chiếu ngay |
 | **[docs/demo-15min-speaker-script.md](./docs/demo-15min-speaker-script.md)** | Kịch bản thuyết trình theo từng phút, 3 lệnh live demo Terminal và bảng trả lời 5 câu hỏi khó từ team QA |
 | **[skills/bug-reporting/references/istqb-bug-report-template.html](./skills/bug-reporting/references/istqb-bug-report-template.html)** | **Mẫu HTML Bug Report chuẩn ISTQB CTFL v4.0.1** mở trực tiếp trên trình duyệt (đủ 11 khối, RCA, Evidence Gallery, nút Copy Jira) |
 | **[docs/01-testing-with-ai-principles.md](./docs/01-testing-with-ai-principles.md)** | 7 nguyên lý cốt lõi của Testing with AI theo **ISTQB CT-GenAI v1.1** (chống Hallucination, Automation Bias, Phantom Tests) |
