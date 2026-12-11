@@ -98,8 +98,18 @@
       "roleType": "orchestrator",
       "modelTier": "heavy",
       "access": "coordinator",
+      "mcpConnectors": {
+        "readOnlyDefault": [
+          "jira",
+          "confluence",
+          "github",
+          "figma"
+        ],
+        "writeRequiresHumanGate": true
+      },
       "skills": [
-        "run-ticket"
+        "run-ticket",
+        "spec-refinement"
       ],
       "canMutateSharedState": "restore-only-after-human-gate",
       "canVerifyOwnWork": false
