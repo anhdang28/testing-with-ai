@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Executable QA Gate CLI for the 02-qa-skills-and-agents kit.
+ * Executable QA Gate CLI for the testing-with-ai QA Agent Kit.
  * Enforces routing integrity, producer/verifier separation of duties,
- * honest coverage invariants (D/N, A/N, V/N, VA/A), and KNOWLEDGE.md expiry.
+ * honest coverage invariants (D/N, A/N, V/N, VA/A), KNOWLEDGE.md expiry,
+ * CSV export (RFC-4180 + formula-injection safe), and file-backed ticket auditing.
  *
  * Uses Node.js 22+ built-in modules only (zero external npm dependencies).
  */
@@ -667,6 +668,317 @@ export function exportTestCasesToCsv(markdownContent) {
   };
 }
 
+function parseFrontmatter(markdown) {
+  const normalized = String(markdown ?? '').replace(/\r\n/g, '\n');
+  if (!normalized.startsWith('---\n')) return {};
+  const endIdx = normalized.indexOf('\n---', 4);
+  if (endIdx === -1) return {};
+  const block = normalized.slice(4, endIdx);
+  const meta = {};
+  for (const rawLine of block.split('\n')) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const colon = line.indexOf(':');
+    if (colon === -1) continue;
+    const key = line.slice(0, colon).trim();
+    let val = line.slice(colon + 1).trim();
+    // Strip inline YAML comment preceded by whitespace
+    val = val.replace(/\s+#.*$/, '').trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    meta[key] = val;
+  }
+  return meta;
+}
+
+function extractMarkdownTables(markdown) {
+  const lines = String(markdown ?? '').replace(/\r\n/g, '\n').split('\n');
+  const tables = [];
+  for (let i = 0; i < lines.length - 1; i++) {
+    const headerLine = lines[i].trim();
+    const sepLine = lines[i + 1].trim();
+    if (!headerLine.includes('|') || !sepLine.includes('|')) continue;
+    const rawHeaders = splitMarkdownRow(headerLine);
+    const sepCells = splitMarkdownRow(sepLine);
+    if (!isSeparatorRow(sepCells)) continue;
+
+    const headers = rawHeaders.map((h) => cleanCellValue(h));
+    const rows = [];
+    let rowIdx = i + 2;
+    while (rowIdx < lines.length) {
+      const rawLine = lines[rowIdx].trim();
+      if (!rawLine || !rawLine.includes('|')) break;
+      const cells = splitMarkdownRow(rawLine);
+      if (!isSeparatorRow(cells)) {
+        rows.push(headers.map((_, colIdx) => cleanCellValue(cells[colIdx] ?? '')));
+      }
+      rowIdx++;
+    }
+    tables.push({ headers, rows });
+    i = rowIdx - 1;
+  }
+  return tables;
+}
+
+function findColumnIndex(headers, regex) {
+  return headers.findIndex((h) => regex.test(h));
+}
+
+const EVIDENCE_FILE_HINT_RE = /^(?:evidence\/|bugs\/|\.\/)|\.(?:jsonl|json|png|jpe?g|zip|txt|log|html|md|csv)$/i;
+const RAW_EVIDENCE_KEYS = [
+  'responseStatus',
+  'responseBody',
+  'snippet',
+  'htmlSnippet',
+  'actual',
+  'sqlResult',
+  'trace',
+  'assertionDiff',
+  'output',
+];
+
+/**
+ * Gate 6: File-backed ticket directory auditor.
+ * Reads real 01-plan-and-cases.md, 02-execution-evidence.md, evidence/*.jsonl,
+ * and optional 03-verdict-report.md from disk to verify Case ID parity,
+ * cleanup_performed === false, real evidence file existence, JSONL schema,
+ * producer/verifier session separation, and honest coverage invariants.
+ * @param {string} ticketDir
+ */
+export function auditTicket(ticketDir) {
+  const errors = [];
+  const resolvedDir = path.resolve(ticketDir || '');
+  const summary = {
+    ticketDir: resolvedDir,
+    plannedCases: 0,
+    executedCases: 0,
+    evidenceFilesVerified: 0,
+    jsonlRecordsChecked: 0,
+    verifiedCases: 0,
+    failedCases: 0,
+    verdict: null,
+  };
+
+  if (!ticketDir || !fs.existsSync(resolvedDir) || !fs.statSync(resolvedDir).isDirectory()) {
+    return {
+      ok: false,
+      summary,
+      errors: [`Ticket directory not found: ${resolvedDir}`],
+    };
+  }
+
+  const planPath = path.join(resolvedDir, '01-plan-and-cases.md');
+  const execPath = path.join(resolvedDir, '02-execution-evidence.md');
+  const verdictPath = path.join(resolvedDir, '03-verdict-report.md');
+
+  if (!fs.existsSync(planPath)) {
+    errors.push('MISSING_ARTIFACT: 01-plan-and-cases.md not found in ticket directory.');
+  }
+  if (!fs.existsSync(execPath)) {
+    errors.push('MISSING_ARTIFACT: 02-execution-evidence.md not found in ticket directory.');
+  }
+  if (errors.length > 0) {
+    return { ok: false, summary, errors };
+  }
+
+  // 1. Parse Stage 01 planned cases
+  const planContent = fs.readFileSync(planPath, 'utf8');
+  const planTables = extractMarkdownTables(planContent);
+  const planTable = planTables.find((t) => findColumnIndex(t.headers, /^(tc[\s_-]*id|case[\s_-]*id|test[\s_-]*case[\s_-]*id)$/i) !== -1);
+  const plannedMap = new Map();
+
+  if (!planTable || planTable.rows.length === 0) {
+    errors.push('STAGE01_EMPTY: 01-plan-and-cases.md has no non-empty Case ID table.');
+  } else {
+    const idCol = findColumnIndex(planTable.headers, /^(tc[\s_-]*id|case[\s_-]*id|test[\s_-]*case[\s_-]*id)$/i);
+    const prioCol = findColumnIndex(planTable.headers, /^priority$/i);
+    const autoCol = findColumnIndex(planTable.headers, /automation/i);
+
+    for (const row of planTable.rows) {
+      const id = row[idCol];
+      if (!id) continue;
+      if (plannedMap.has(id)) {
+        errors.push(`DUPLICATE_CASE_ID: "${id}" appears more than once in 01-plan-and-cases.md.`);
+      }
+      plannedMap.set(id, {
+        priority: prioCol >= 0 ? row[prioCol].toUpperCase() : '',
+        automation: autoCol >= 0 ? row[autoCol].toLowerCase() : '',
+      });
+    }
+    summary.plannedCases = plannedMap.size;
+  }
+
+  // 2. Parse Stage 02 execution evidence & verify disk files + JSONL schema
+  const execContent = fs.readFileSync(execPath, 'utf8');
+  const execMeta = parseFrontmatter(execContent);
+  if (String(execMeta.cleanup_performed ?? '').toLowerCase() !== 'false') {
+    errors.push(
+      `PREMATURE_CLEANUP: 02-execution-evidence.md must declare "cleanup_performed: false" before verification (found "${execMeta.cleanup_performed ?? 'missing'}").`,
+    );
+  }
+
+  const execTables = extractMarkdownTables(execContent);
+  const execTable = execTables.find((t) => findColumnIndex(t.headers, /^(tc[\s_-]*id|case[\s_-]*id|test[\s_-]*case[\s_-]*id)$/i) !== -1);
+  const executedIds = new Set();
+  const checkedJsonlFiles = new Set();
+  const verifiedEvidenceFiles = new Set();
+
+  if (!execTable || execTable.rows.length === 0) {
+    errors.push('STAGE02_EMPTY: 02-execution-evidence.md has no non-empty Case ID execution table.');
+  } else {
+    const idCol = findColumnIndex(execTable.headers, /^(tc[\s_-]*id|case[\s_-]*id|test[\s_-]*case[\s_-]*id)$/i);
+    const statusCol = findColumnIndex(execTable.headers, /(exec[\s_-]*status|raw[\s_-]*outcome|status)/i);
+    const evdCol = findColumnIndex(execTable.headers, /(evidence[\s_-]*path|evidence)/i);
+
+    for (const row of execTable.rows) {
+      const id = row[idCol];
+      if (!id) continue;
+      executedIds.add(id);
+
+      const execStatus = statusCol >= 0 ? row[statusCol].toUpperCase() : '';
+      const evdRaw = evdCol >= 0 ? row[evdCol] : '';
+
+      if (evdCol >= 0 && execStatus !== 'NOT RUN' && execStatus !== 'BLOCKED') {
+        if (!evdRaw || evdRaw === '-' || evdRaw === '—' || evdRaw.toLowerCase() === 'none') {
+          errors.push(`MISSING_EVIDENCE_PATH: Case "${id}" (${execStatus}) has no Evidence Path in 02-execution-evidence.md.`);
+        } else if (EVIDENCE_FILE_HINT_RE.test(evdRaw)) {
+          const candidatePath = path.resolve(resolvedDir, evdRaw);
+          if (!candidatePath.startsWith(resolvedDir + path.sep)) {
+            errors.push(`INVALID_EVIDENCE_PATH: Case "${id}" path "${evdRaw}" escapes ticket directory.`);
+          } else if (!fs.existsSync(candidatePath)) {
+            errors.push(`MISSING_EVIDENCE_FILE: Case "${id}" references "${evdRaw}", which does not exist on disk.`);
+          } else {
+            verifiedEvidenceFiles.add(candidatePath);
+            if (candidatePath.endsWith('.jsonl') && !checkedJsonlFiles.has(candidatePath)) {
+              checkedJsonlFiles.add(candidatePath);
+              const lines = fs.readFileSync(candidatePath, 'utf8').split(/\r?\n/).filter((l) => l.trim().length > 0);
+              if (lines.length === 0) {
+                errors.push(`EMPTY_JSONL: Evidence file "${evdRaw}" is empty.`);
+              }
+              lines.forEach((line, idx) => {
+                try {
+                  const rec = JSON.parse(line);
+                  summary.jsonlRecordsChecked++;
+                  for (const reqKey of ['caseId', 'buildSha', 'status']) {
+                    if (rec[reqKey] === undefined || rec[reqKey] === null || String(rec[reqKey]).trim() === '') {
+                      errors.push(`INVALID_JSONL_SCHEMA: "${evdRaw}" line ${idx + 1} is missing required field "${reqKey}".`);
+                    }
+                  }
+                  const hasRaw = RAW_EVIDENCE_KEYS.some(
+                    (k) => rec[k] !== undefined && rec[k] !== null && String(rec[k]).trim() !== '',
+                  );
+                  if (!hasRaw) {
+                    errors.push(
+                      `PHANTOM_JSONL_RECORD: "${evdRaw}" line ${idx + 1} lacks any raw evidence payload (${RAW_EVIDENCE_KEYS.join('/')}).`,
+                    );
+                  }
+                } catch (err) {
+                  errors.push(`INVALID_JSONL: "${evdRaw}" line ${idx + 1} is not valid JSON (${err.message}).`);
+                }
+              });
+            }
+          }
+        }
+      }
+    }
+
+    summary.executedCases = executedIds.size;
+    summary.evidenceFilesVerified = verifiedEvidenceFiles.size;
+
+    for (const plannedId of plannedMap.keys()) {
+      if (!executedIds.has(plannedId)) {
+        errors.push(`CASE_ID_MISSING_IN_STAGE02: Planned case "${plannedId}" is missing from 02-execution-evidence.md.`);
+      }
+    }
+  }
+
+  // 3. Parse optional Stage 03 verdict report & enforce separation + honest coverage from real rows
+  if (fs.existsSync(verdictPath)) {
+    const verdictContent = fs.readFileSync(verdictPath, 'utf8');
+    const vMeta = parseFrontmatter(verdictContent);
+    const sep = checkSeparation({
+      producerSession: vMeta.producer_session || execMeta.producer_session,
+      verifierSession: vMeta.verifier_session,
+      producerAgent: vMeta.producer_agent || 'qa-executor',
+      verifierAgent: vMeta.verifier_agent || 'qa-verifier',
+    });
+    if (!sep.ok) {
+      errors.push(...sep.errors);
+    }
+
+    const vTables = extractMarkdownTables(verdictContent);
+    const vTable = vTables.find(
+      (t) =>
+        findColumnIndex(t.headers, /^(tc[\s_-]*id|case[\s_-]*id|test[\s_-]*case[\s_-]*id)$/i) !== -1 &&
+        findColumnIndex(t.headers, /verify[\s_-]*status/i) !== -1,
+    );
+
+    if (!vTable || vTable.rows.length === 0) {
+      errors.push('STAGE03_EMPTY: 03-verdict-report.md is missing a Case ID / Verify Status table.');
+    } else {
+      const idCol = findColumnIndex(vTable.headers, /^(tc[\s_-]*id|case[\s_-]*id|test[\s_-]*case[\s_-]*id)$/i);
+      const vStatusCol = findColumnIndex(vTable.headers, /verify[\s_-]*status/i);
+      const modeCol = findColumnIndex(vTable.headers, /^mode$/i);
+      const prioCol = findColumnIndex(vTable.headers, /^priority$/i);
+
+      let automatedCount = 0;
+      let verifiedCount = 0;
+      let verifiedAutoCount = 0;
+      let failedCount = 0;
+      let p0Failed = 0;
+      let p1Failed = 0;
+
+      for (const row of vTable.rows) {
+        const id = row[idCol];
+        if (!id) continue;
+        const vStatus = row[vStatusCol].toUpperCase();
+        const mode = modeCol >= 0 ? row[modeCol].toLowerCase() : '';
+        const isAuto = mode.includes('auto');
+        const prio = (prioCol >= 0 && row[prioCol] ? row[prioCol] : plannedMap.get(id)?.priority || '').toUpperCase();
+
+        if (isAuto) automatedCount++;
+        if (vStatus === 'VERIFIED-PASS') {
+          verifiedCount++;
+          if (isAuto) verifiedAutoCount++;
+        } else if (vStatus === 'VERIFIED-FAIL') {
+          verifiedCount++;
+          failedCount++;
+          if (prio === 'P0') p0Failed++;
+          if (prio === 'P1') p1Failed++;
+        } else if (vStatus === 'REJECTED-PHANTOM') {
+          errors.push(`PHANTOM_TEST_DETECTED: Case "${id}" was marked REJECTED-PHANTOM by qa-verifier.`);
+        }
+      }
+
+      summary.verifiedCases = verifiedCount;
+      summary.failedCases = failedCount;
+      summary.verdict = vMeta.verdict ? vMeta.verdict.toUpperCase() : null;
+
+      const cov = checkCoverage({
+        n: summary.plannedCases,
+        d: summary.plannedCases,
+        a: automatedCount,
+        v: verifiedCount,
+        va: verifiedAutoCount,
+        failed: failedCount,
+        p0Failed,
+        p1Failed,
+        verdict: summary.verdict || undefined,
+      });
+      if (!cov.ok) {
+        errors.push(...cov.errors);
+      }
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    summary,
+    errors,
+  };
+}
+
 function parseFlags(args) {
   const flags = {};
   const positionals = [];
@@ -712,7 +1024,13 @@ Subcommands:
 
   export-csv <input.md> [output.csv]
       Export the Markdown Test Cases table to an Excel/Google Sheets-ready UTF-8 BOM CSV
-      with RFC-4180 quoting and CSV formula-injection neutralization.`);
+      with RFC-4180 quoting and CSV formula-injection neutralization.
+
+  audit-ticket <ticketDir>
+      File-backed ticket auditor: reads 01-plan-and-cases.md, 02-execution-evidence.md,
+      evidence/*.jsonl, and optional 03-verdict-report.md to verify Case ID parity,
+      cleanup_performed=false, real evidence files on disk, JSONL schema, session
+      separation, and honest coverage invariants.`);
 }
 
 export function runCli(argv = process.argv.slice(2)) {
@@ -809,6 +1127,15 @@ export function runCli(argv = process.argv.slice(2)) {
         process.stdout.write(exported.csv);
       }
       return 0;
+    }
+    case 'audit-ticket': {
+      const targetDir = positionals[0] || flags.dir;
+      if (!targetDir) {
+        console.error('Error: audit-ticket requires a <ticketDir> argument.');
+        return 2;
+      }
+      result = auditTicket(targetDir);
+      break;
     }
     default: {
       console.error(`Error: Unknown subcommand "${subcommand}".`);

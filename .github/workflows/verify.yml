@@ -30,3 +30,5 @@ jobs:
           node scripts/qa-gate.mjs check-routing
           node scripts/qa-gate.mjs check-knowledge workspace-template/KNOWLEDGE.md --date 2026-04-01
           ! node scripts/qa-gate.mjs check-knowledge workspace-template/KNOWLEDGE.md --date 2026-04-20
+          node scripts/qa-gate.mjs export-csv workspace-template/TICKET-TEMPLATE.md /tmp/ci-01-test-cases.csv
+          node scripts/init-workspace.mjs --project ci-demo --dir /tmp/ci-qa-workspace --tool antigravity --ticket CI-01

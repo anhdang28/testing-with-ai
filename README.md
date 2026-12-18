@@ -83,41 +83,41 @@ flowchart TD
 
 | Tài liệu | Mục đích sử dụng |
 | :--- | :--- |
-| **[docs/demo-15min-slides.html](./docs/demo-15min-slides.html)** *(+ [PDF](./docs/demo-15min-slides.pdf))* | **Slide chia sẻ 15 phút cho Team Dev (10 slides 16:9)** — 4 lỗi test xanh giả thật, so sánh Dev vs QA test với AI, 5 Agents & 12 Skills, cấu trúc file, sơ đồ SVG & demo thật; kèm **PDF 10 trang** |
-| **[docs/demo-15min-speaker-script.md](./docs/demo-15min-speaker-script.md)** | Kịch bản thuyết trình theo từng phút, 3 lệnh live demo Terminal và bảng trả lời 5 câu hỏi khó từ team QA |
+| **[docs/demo-15min-slides.html](./docs/demo-15min-slides.html)** *(+ [PDF](./docs/demo-15min-slides.pdf))* | **Slide chia sẻ 15 phút cho Team Dev (11 slides 16:9)** — 4 lỗi test xanh giả thật, góc nhìn bổ trợ Dev & QA, 5 Agents, 12 Skills, bản đồ chặng + 3 vòng lặp SVG & kết quả chạy thử MiniShop; kèm **PDF 11 trang** |
+| **[docs/demo-15min-speaker-script.md](./docs/demo-15min-speaker-script.md)** | Kịch bản thuyết trình theo từng phút và bảng trả lời 7 câu hỏi khó từ team |
 | **[skills/bug-reporting/references/istqb-bug-report-template.html](./skills/bug-reporting/references/istqb-bug-report-template.html)** | **Mẫu HTML Bug Report chuẩn ISTQB CTFL v4.0.1** mở trực tiếp trên trình duyệt (đủ 11 khối, RCA, Evidence Gallery, nút Copy Jira) |
 | **[docs/01-testing-with-ai-principles.md](./docs/01-testing-with-ai-principles.md)** | 7 nguyên lý cốt lõi của Testing with AI theo **ISTQB CT-GenAI v1.1** (chống Hallucination, Automation Bias, Phantom Tests) |
-| **[docs/02-multi-tool-setup.md](./docs/02-multi-tool-setup.md)** | Hướng dẫn cài đặt 5 phút cho **Claude Code (`CLAUDE.md`)**, **OpenAI Codex (`AGENTS.md`)**, và **Google Antigravity (`GEMINI.md`)** |
-| **[RULES.md](./RULES.md)** | Hiến pháp vận hành 11 điều khoản dùng chung cho mọi công cụ AI |
-| **[workspace-template/](./workspace-template/INDEX.md)** | Thư mục mẫu để copy cho từng dự án thật (cô lập tri thức & tài khoản, zero secret in Git) |
+| **[docs/02-multi-tool-setup.md](./docs/02-multi-tool-setup.md)** | Hướng dẫn cài đặt 1 lệnh với `scripts/init-workspace.mjs` cho **Claude Code (`CLAUDE.md`)**, **OpenAI Codex (`AGENTS.md`)**, và **Google Antigravity (`GEMINI.md`)** |
+| **[RULES.md](./RULES.md)** | Hiến pháp vận hành tinh gọn (Single Source of Truth) dùng chung cho mọi công cụ AI |
+| **[workspace-template/](./workspace-template/PROJECT.md)** | Bộ khung tinh gọn 3 file lõi (`PROJECT.md`, `KNOWLEDGE.md`, `LOG.md` + `TICKET-TEMPLATE.md`), khởi tạo 1 lệnh bằng `init-workspace.mjs` |
 
 ---
 
 ## 4. Chạy Kiểm Chứng & Gate CLI Ngay (`Node.js 22+`, Zero External Dependencies)
 
 ```bash
-# 1. Chạy toàn bộ bộ kiểm định cấu trúc (links, Mermaid, frontmatter, sanitization) + 15/15 Gate CLI tests
+# 1. Chạy toàn bộ bộ kiểm định cấu trúc (links, Mermaid, frontmatter, sanitization) + 21/21 Gate CLI tests
 npm test
 
-# 2. Kiểm tra tính toàn vẹn của 5 Agents · 4 Stages · 12 Skills
+# 2. Khởi tạo Project Workspace mới trong 1 lệnh (tạo PROJECT.md, KNOWLEDGE.md, LOG.md, TICKET-TEMPLATE.md)
+node scripts/init-workspace.mjs --project minishop --dir /tmp/qa-workspace-minishop --tool antigravity
+
+# 3. Kiểm tra tính toàn vẹn của 5 Agents · 4 Stages · 12 Skills
 node scripts/qa-gate.mjs check-routing
 
-# 3. Chặn lỗi tự làm tự chấm (SELF_REVIEW) giữa Producer và Verifier
-node scripts/qa-gate.mjs check-separation \
-  --producer-session sess-exec-204 \
-  --verifier-session sess-verify-204 \
-  --producer-agent qa-executor \
-  --verifier-agent qa-verifier
+# 4. Kiểm toán trực tiếp thư mục ticket thật (đọc 01/02/03, kiểm tra file evidence trên đĩa, JSONL, separation & coverage)
+node scripts/qa-gate.mjs audit-ticket <path-to-tickets/TICKET-ID>
 
-# 4. Xác thực bất biến toán học Honest Coverage & chặn READY giả khi V < N
+# 5. Chặn lỗi tự làm tự chấm (SELF_REVIEW) & bất biến Honest Coverage (D/N, A/N, V/N, VA/A)
+node scripts/qa-gate.mjs check-separation \
+  --producer-session sess-exec-204 --verifier-session sess-verify-204 \
+  --producer-agent qa-executor --verifier-agent qa-verifier
 node scripts/qa-gate.mjs check-coverage \
   --n 18 --d 18 --a 12 --v 16 --va 12 --verdict "READY WITH RISKS"
 
-# 5. Quét hạn sử dụng (Expiry) của KNOWLEDGE.md (PASS trước 2026-04-12; báo EXPIRED với --date 2026-04-20)
+# 6. Quét hạn sử dụng (Expiry) của KNOWLEDGE.md & xuất CSV chống Formula Injection cho Excel/Sheets
 node scripts/qa-gate.mjs check-knowledge workspace-template/KNOWLEDGE.md --date 2026-04-01
-
-# 6. Xuất Test Cases từ Markdown sang CSV (UTF-8 BOM + chống Formula Injection) để review trên Excel/Sheets
-node scripts/qa-gate.mjs export-csv workspace-template/ticket-stages-01-to-04.md /tmp/01-test-cases.csv
+node scripts/qa-gate.mjs export-csv workspace-template/TICKET-TEMPLATE.md /tmp/01-test-cases.csv
 ```
 
 ---

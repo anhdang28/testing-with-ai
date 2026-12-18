@@ -1,29 +1,35 @@
-# Hướng Dẫn Cài Đặt 5 Phút — Claude Code, OpenAI Codex & Google Antigravity
+# Hướng Dẫn Cài Đặt Nhanh — Claude Code, OpenAI Codex & Google Antigravity
 
 > [!TIP]
-> Toàn bộ 5 Agents ([`../agents/`](../agents/qa-chief.md)), 12 Modular Skills ([`../skills/`](../skills/run-ticket/SKILL.md)), Hiến pháp [`../RULES.md`](../RULES.md) và CLI [`../scripts/qa-gate.mjs`](../scripts/qa-gate.mjs) đều **độc lập với nhà cung cấp AI (Vendor-Neutral)**. Team có thể dùng đồng thời cả 3 công cụ trên cùng 1 bộ chuẩn duy nhất.
+> Toàn bộ 5 Agents ([`../agents/`](../agents/qa-chief.md)), 12 Modular Skills ([`../skills/`](../skills/run-ticket/SKILL.md)), Hiến pháp [`../RULES.md`](../RULES.md) và bộ CLI [`../scripts/qa-gate.mjs`](../scripts/qa-gate.mjs) + [`../scripts/init-workspace.mjs`](../scripts/init-workspace.mjs) đều **độc lập với nhà cung cấp AI (Vendor-Neutral)**.
 
 ---
 
-## 1. Bước Chuẩn Bị Chung (2 Phút)
+## 1. Khởi Tạo Project Workspace Trong 1 Lệnh (2 Phút)
 
-1. **Clone bộ QA Agent Kit dùng chung:**
-   ```bash
-   git clone https://github.com/anhdang28/testing-with-ai.git
-   cd testing-with-ai
-   npm test
-   ```
-2. **Tạo Project Workspace tách riêng cho từng dự án thật (NGOÀI repo code sản phẩm):**
-   ```bash
-   cp -R workspace-template ../qa-workspace-my-project
-   ```
-3. **Điền thông tin Bước 0 (không ghi mật khẩu thô):**
-   - Mở `CONTEXT.md`: ghi link PRD/Spec/Figma, URL repo, môi trường `staging`, danh sách câu lệnh read-only `RO-*`.
-   - Mở `DATA.md`: chỉ ghi **đường dẫn file `.env` cục bộ** (ví dụ `.env.staging`) và **tên biến môi trường** (`TEST_USER_A_TOKEN`, `TEST_USER_B_TOKEN`) — **tuyệt đối không lưu password/token thật vào Markdown hay Git**.
+```bash
+# 1. Clone bộ QA Agent Kit dùng chung & chạy kiểm chứng
+git clone https://github.com/anhdang28/testing-with-ai.git
+cd testing-with-ai
+npm test
+
+# 2. Tạo Project Workspace cô lập (NGOÀI repo sản phẩm) kèm hướng dẫn nối tool AI
+node scripts/init-workspace.mjs \
+  --project my-project \
+  --dir ../qa-workspace-my-project \
+  --tool antigravity \
+  --ticket MS-204
+```
+
+Lệnh trên tự sinh bộ khung tinh gọn gồm **3 file lõi + 1 mẫu ticket**:
+- `PROJECT.md` — Điền link PRD/Spec/Figma, URL staging, danh sách lệnh đọc `RO-*`, đường dẫn `.env` cục bộ *(0 secret trong Git)* và pool tài khoản.
+- `KNOWLEDGE.md` — Tri thức dự án có hạn sử dụng `Expiry`.
+- `LOG.md` — Gom Open Questions & lịch sử debrief ticket.
+- `TICKET-TEMPLATE.md` — Khung mẫu copy cho từng `tickets/<TICKET-ID>/`.
 
 ---
 
-## 2. Kết Nối Với Từng Công Cụ AI (3 Phút)
+## 2. Kết Nối Với Từng Công Cụ AI
 
 | Công cụ AI | File tự động nạp gốc | Cách gắn Agents & Skills | Phân tầng Model khuyến nghị |
 | :--- | :---: | :--- | :--- |
@@ -35,24 +41,26 @@
 
 ## 3. Câu Lệnh Mở Đầu Phiên Chuẩn Cho Team QA
 
-Khi bắt đầu test 1 ticket mới (ví dụ `MS-204`), chỉ cần gọi đúng 1 prompt ngắn gọn giao quyền cho `qa-chief`:
-
 ```text
 Act as qa-chief following RULES.md and config/agent-routing.json.
 Project workspace: ../qa-workspace-my-project
 Ticket: MS-204 (Checkout Voucher Stacking + Wallet ABC Payment)
 
-Step 0: Check CONTEXT.md and DATA.md first. If any PRD/Spec/Figma link, repo path,
+Step 0: Check PROJECT.md and KNOWLEDGE.md first. If any Spec/Figma link, repo path,
 staging URL, or .env variable reference is missing, stop and ask me once before starting Stage 01.
 Otherwise choose fast-track vs full mode and run Stage 01 (export 01-plan-and-cases.md + 01-test-cases.csv).
 ```
 
 ---
 
-## 4. Quy Tắc Cô Lập Phiên Khi Chạy `qa-verifier` (Stage 03)
+## 4. Kiểm Toán Thực Tế Bằng `audit-ticket` Trước Khi Đóng Ticket
 
 > [!CAUTION]
-> **Không gọi `qa-verifier` trong cùng cửa sổ chat vừa chạy `qa-executor`.** Hãy mở một **phiên/subagent độc lập hoàn toàn** (chỉ cấp quyền đọc), đưa cho `qa-verifier` đường dẫn `01-plan-and-cases.md`, `02-execution-evidence.md`, thư mục `evidence/`, và chạy `node scripts/qa-gate.mjs check-separation` trước khi chốt báo cáo.
+> **Không gọi `qa-verifier` trong cùng cửa sổ chat vừa chạy `qa-executor`.** Mở phiên độc lập cho `qa-verifier`, sau khi chốt `03-verdict-report.md` chạy thẳng kiểm toán trên thư mục ticket thật:
+> ```bash
+> node scripts/qa-gate.mjs audit-ticket ../qa-workspace-my-project/tickets/MS-204
+> ```
+> Lệnh sẽ tự đọc `01-plan-and-cases.md`, `02-execution-evidence.md`, `evidence/*.jsonl` và `03-verdict-report.md` để xác nhận file bằng chứng tồn tại thật trên ổ đĩa, `cleanup_performed: false`, tách phiên `producer_session !== verifier_session`, và bất biến `D/N · A/N · V/N · VA/A`.
 
 ---
 

@@ -11,11 +11,14 @@ import {
   checkCoverage,
   checkKnowledgeExpiry,
   exportTestCasesToCsv,
+  auditTicket,
+  runCli,
 } from './qa-gate.mjs';
+import { initWorkspace } from './init-workspace.mjs';
 
 const KIT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-describe('QA Gate Enforcement Suite (GATE-01 .. GATE-15)', () => {
+describe('QA Gate Enforcement Suite (GATE-01 .. GATE-21)', () => {
   it('GATE-01: checkSeparation passes for distinct producer and qa-verifier sessions', () => {
     const res = checkSeparation({
       producerSession: 'sess-exec-101',
@@ -311,5 +314,201 @@ describe('QA Gate Enforcement Suite (GATE-01 .. GATE-15)', () => {
     assert.equal(res.ok, true);
     const lines = res.csv.slice(1).trimEnd().split('\r\n');
     assert.equal(lines[1], 'TC-01,Call POST /api/orders with qty=1,Returns 201 and balanced=true');
+  });
+
+  function createSampleTicket(overrides = {}) {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-ticket-audit-'));
+    fs.mkdirSync(path.join(tmpDir, 'evidence'), { recursive: true });
+
+    const planMd =
+      overrides.planMd ??
+      `---
+ticket_id: MS-300
+stage: 01-analyze-and-design
+---
+
+| Case ID | Priority | Automation Decision | Title |
+| :--- | :---: | :---: | :--- |
+| \`TC-01\` | \`P0\` | \`Automate\` | Checkout voucher happy path |
+| \`TC-02\` | \`P1\` | \`Automate\` | Cross-user order access returns 403 |
+`;
+
+    const execMd =
+      overrides.execMd ??
+      `---
+ticket_id: MS-300
+stage: 02-execute-and-audit
+producer_session: sess-exec-300
+cleanup_performed: ${overrides.cleanupPerformed ?? 'false'}
+---
+
+| Case ID | Mode | Exec Status | Evidence Path |
+| :--- | :---: | :---: | :--- |
+| \`TC-01\` | \`Auto\` | \`PASS\` | \`evidence/PAR-API-evd.jsonl\` |
+| \`TC-02\` | \`Auto\` | \`PASS\` | \`evidence/PAR-API-evd.jsonl\` |
+`;
+
+    const jsonl =
+      overrides.jsonl ??
+      [
+        JSON.stringify({ caseId: 'TC-01', buildSha: 'abc1234', status: 'PASS', responseStatus: 201, responseBody: '{"ok":true}' }),
+        JSON.stringify({ caseId: 'TC-02', buildSha: 'abc1234', status: 'PASS', responseStatus: 403, responseBody: '{"error":"forbidden"}' }),
+      ].join('\n') + '\n';
+
+    const verdictMd =
+      overrides.verdictMd ??
+      `---
+ticket_id: MS-300
+stage: 03-verify-and-report
+producer_agent: qa-executor
+producer_session: ${overrides.producerSession ?? 'sess-exec-300'}
+verifier_agent: qa-verifier
+verifier_session: ${overrides.verifierSession ?? 'sess-verify-300'}
+verdict: ${overrides.verdict ?? 'READY'}
+---
+
+| Case ID | Priority | Mode | Verify Status |
+| :--- | :---: | :---: | :---: |
+| \`TC-01\` | \`P0\` | \`Auto\` | \`${overrides.tc1Verify ?? 'VERIFIED-PASS'}\` |
+| \`TC-02\` | \`P1\` | \`Auto\` | \`${overrides.tc2Verify ?? 'VERIFIED-PASS'}\` |
+`;
+
+    fs.writeFileSync(path.join(tmpDir, '01-plan-and-cases.md'), planMd, 'utf8');
+    fs.writeFileSync(path.join(tmpDir, '02-execution-evidence.md'), execMd, 'utf8');
+    if (overrides.skipEvidenceFile !== true) {
+      fs.writeFileSync(path.join(tmpDir, 'evidence', 'PAR-API-evd.jsonl'), jsonl, 'utf8');
+    }
+    if (overrides.skipVerdict !== true) {
+      fs.writeFileSync(path.join(tmpDir, '03-verdict-report.md'), verdictMd, 'utf8');
+    }
+    return tmpDir;
+  }
+
+  it('GATE-16: auditTicket passes on a valid complete ticket directory with real disk evidence', () => {
+    const dir = createSampleTicket();
+    try {
+      const res = auditTicket(dir);
+      assert.equal(res.ok, true, `Unexpected errors: ${res.errors.join('; ')}`);
+      assert.equal(res.summary.plannedCases, 2);
+      assert.equal(res.summary.executedCases, 2);
+      assert.equal(res.summary.evidenceFilesVerified, 1);
+      assert.equal(res.summary.jsonlRecordsChecked, 2);
+      assert.equal(res.summary.verifiedCases, 2);
+      assert.equal(res.summary.verdict, 'READY');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('GATE-17: auditTicket rejects premature cleanup (cleanup_performed=true) and missing Stage 02 Case ID', () => {
+    const dirCleanup = createSampleTicket({ cleanupPerformed: 'true' });
+    const dirDropped = createSampleTicket({
+      execMd: `---
+cleanup_performed: false
+---
+| Case ID | Mode | Exec Status | Evidence Path |
+| :--- | :---: | :---: | :--- |
+| \`TC-01\` | \`Auto\` | \`PASS\` | \`evidence/PAR-API-evd.jsonl\` |
+`,
+      skipVerdict: true,
+    });
+    try {
+      const res1 = auditTicket(dirCleanup);
+      assert.equal(res1.ok, false);
+      assert.ok(res1.errors.some((e) => e.includes('PREMATURE_CLEANUP')));
+
+      const res2 = auditTicket(dirDropped);
+      assert.equal(res2.ok, false);
+      assert.ok(res2.errors.some((e) => e.includes('CASE_ID_MISSING_IN_STAGE02')));
+    } finally {
+      fs.rmSync(dirCleanup, { recursive: true, force: true });
+      fs.rmSync(dirDropped, { recursive: true, force: true });
+    }
+  });
+
+  it('GATE-18: auditTicket rejects non-existent evidence file on disk and phantom JSONL records lacking raw payload', () => {
+    const dirMissingFile = createSampleTicket({ skipEvidenceFile: true, skipVerdict: true });
+    const dirPhantomJsonl = createSampleTicket({
+      jsonl: JSON.stringify({ caseId: 'TC-01', buildSha: 'abc1234', status: 'PASS', noLeak: true }) + '\n',
+      skipVerdict: true,
+    });
+    try {
+      const res1 = auditTicket(dirMissingFile);
+      assert.equal(res1.ok, false);
+      assert.ok(res1.errors.some((e) => e.includes('MISSING_EVIDENCE_FILE')));
+
+      const res2 = auditTicket(dirPhantomJsonl);
+      assert.equal(res2.ok, false);
+      assert.ok(res2.errors.some((e) => e.includes('PHANTOM_JSONL_RECORD')));
+    } finally {
+      fs.rmSync(dirMissingFile, { recursive: true, force: true });
+      fs.rmSync(dirPhantomJsonl, { recursive: true, force: true });
+    }
+  });
+
+  it('GATE-19: auditTicket rejects SELF_REVIEW sessions and dishonest READY verdict when a case is VERIFIED-FAIL or UNVERIFIED', () => {
+    const dirSelfReview = createSampleTicket({
+      producerSession: 'sess-same-999',
+      verifierSession: 'sess-same-999',
+    });
+    const dirFakeReady = createSampleTicket({
+      tc2Verify: 'VERIFIED-FAIL',
+      verdict: 'READY',
+    });
+    try {
+      const res1 = auditTicket(dirSelfReview);
+      assert.equal(res1.ok, false);
+      assert.ok(res1.errors.some((e) => e.includes('SELF_REVIEW')));
+
+      const res2 = auditTicket(dirFakeReady);
+      assert.equal(res2.ok, false);
+      assert.ok(res2.errors.some((e) => e.includes('READY_BLOCKED')));
+    } finally {
+      fs.rmSync(dirSelfReview, { recursive: true, force: true });
+      fs.rmSync(dirFakeReady, { recursive: true, force: true });
+    }
+  });
+
+  it('GATE-20: initWorkspace scaffolds a clean 4-file workspace with ticket folder and valid KNOWLEDGE.md', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-ws-init-'));
+    try {
+      const res = initWorkspace({
+        project: 'ShopDemo',
+        targetDir: tmpDir,
+        tool: 'antigravity',
+        prefix: 'SD',
+        ticket: 'SD-101',
+      });
+      assert.equal(res.ok, true);
+      assert.ok(fs.existsSync(path.join(tmpDir, 'PROJECT.md')));
+      assert.ok(fs.existsSync(path.join(tmpDir, 'KNOWLEDGE.md')));
+      assert.ok(fs.existsSync(path.join(tmpDir, 'LOG.md')));
+      assert.ok(fs.existsSync(path.join(tmpDir, 'TICKET-TEMPLATE.md')));
+      assert.ok(fs.existsSync(path.join(tmpDir, 'tickets', 'SD-101', 'RUN.md')));
+
+      const projectMd = fs.readFileSync(path.join(tmpDir, 'PROJECT.md'), 'utf8');
+      assert.ok(projectMd.includes('`shopdemo`'));
+      assert.ok(projectMd.includes('`SD-`'));
+
+      const kbRes = checkKnowledgeExpiry(fs.readFileSync(path.join(tmpDir, 'KNOWLEDGE.md'), 'utf8'), '2026-04-01');
+      assert.equal(kbRes.ok, true);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('GATE-21: audit-ticket CLI returns exit code 0 for valid ticket dir and 1 for broken ticket dir', () => {
+    const okDir = createSampleTicket();
+    const badDir = createSampleTicket({ cleanupPerformed: 'true' });
+    const origLog = console.log;
+    console.log = () => {};
+    try {
+      assert.equal(runCli(['audit-ticket', okDir]), 0);
+      assert.equal(runCli(['audit-ticket', badDir]), 1);
+    } finally {
+      console.log = origLog;
+      fs.rmSync(okDir, { recursive: true, force: true });
+      fs.rmSync(badDir, { recursive: true, force: true });
+    }
   });
 });
