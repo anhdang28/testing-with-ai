@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="title-t3 desc-t3">
+  <title id="title-t3">Bản đồ Hệ Chỉ số Honest Coverage (D/N, A/N, V/N, VA/A) và 6 Lệnh qa-gate.mjs CLI</title>
+  <desc id="desc-t3">Giải thích 4 tỷ lệ đo lường trung thực D/N, A/N, V/N, VA/A cùng 6 lệnh CLI thực thi của scripts/qa-gate.mjs.</desc>
+  <defs>
+    <linearGradient id="bg-t3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D1F"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="680" rx="18" fill="url(#bg-t3)"/>
+  <rect x="0" y="0" width="1200" height="6" rx="3" fill="#38BDF8"/>
+
+  <!-- Header -->
+  <text x="48" y="54" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">HONEST COVERAGE METRICS (D/N · A/N · V/N · VA/A) &amp; QA-GATE CLI</text>
+  <text x="48" y="80" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="14">Xóa sổ báo cáo ảo "100% Passed" bằng 4 tỷ lệ bất biến toán học được cưỡng chế tự động bằng Node.js 22+ zero external deps</text>
+
+  <!-- Section 1: 4 Honest Metrics Cards -->
+  <text x="48" y="122" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1">1. BỐN TỶ LỆ BẮT BUỘC TRÊN MỌI BÁO CÁO (VÍ DỤ: N = 18 REQUIREMENTS TRONG SCOPE)</text>
+
+  <rect x="48" y="138" width="262" height="164" rx="12" fill="#111827" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="66" y="170" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="22" font-weight="800">D / N = 18/18</text>
+  <text x="66" y="194" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Designed Coverage</text>
+  <text x="66" y="218" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Số yêu cầu đã được thiết kế</text>
+  <text x="66" y="238" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">test case rõ ràng (ISTQB + RTM).</text>
+  <text x="66" y="280" fill="#7DD3FC" font-family="system-ui, sans-serif" font-size="11.5">Bất biến: 0 ≤ D ≤ N</text>
+
+  <rect x="328" y="138" width="262" height="164" rx="12" fill="#111827" stroke="#A78BFA" stroke-width="1.5"/>
+  <text x="346" y="170" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="22" font-weight="800">A / N = 12/18</text>
+  <text x="346" y="194" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Automated Coverage</text>
+  <text x="346" y="218" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Số yêu cầu đã viết thành</text>
+  <text x="346" y="238" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">script tự động thực thi được.</text>
+  <text x="346" y="280" fill="#DDD6FE" font-family="system-ui, sans-serif" font-size="11.5">Bất biến: 0 ≤ A ≤ D (Cấm A &gt; D!)</text>
+
+  <rect x="608" y="138" width="262" height="164" rx="12" fill="#111827" stroke="#10B981" stroke-width="1.5"/>
+  <text x="626" y="170" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="22" font-weight="800">V / N = 16/18</text>
+  <text x="626" y="194" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Verified Coverage</text>
+  <text x="626" y="218" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Số yêu cầu đã có bằng chứng thật</text>
+  <text x="626" y="238" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">và được qa-verifier xác nhận.</text>
+  <text x="626" y="280" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="11.5">Bất biến: 0 ≤ V ≤ D (2 case còn rủi ro!)</text>
+
+  <rect x="888" y="138" width="264" height="164" rx="12" fill="#111827" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="906" y="170" fill="#FBBF24" font-family="system-ui, sans-serif" font-size="22" font-weight="800">VA / A = 12/12</text>
+  <text x="906" y="194" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Verified Automated</text>
+  <text x="906" y="218" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">Tỷ lệ script tự động đã thực sự</text>
+  <text x="906" y="238" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12">chạy &amp; đối chứng (chống code chết).</text>
+  <text x="906" y="280" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="11.5">Bất biến: 0 ≤ VA ≤ min(A, V)</text>
+
+  <!-- Section 2: Hard Verdict Guardrails -->
+  <rect x="48" y="322" width="1104" height="86" rx="12" fill="#1F1215" stroke="#EF4444" stroke-width="1.3"/>
+  <text x="72" y="350" fill="#FCA5A5" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">QUY TẮC KHÓA VERDICT BẤT KHẢ XÂM PHẠM (CHẶN BỞI scripts/qa-gate.mjs):</text>
+  <text x="72" y="376" fill="#FEE2E2" font-family="system-ui, sans-serif" font-size="12">• Cấm <tspan font-weight="700">READY / PASS</tspan> khi <tspan fill="#F87171" font-weight="700">failed &gt; 0</tspan> hoặc <tspan fill="#F87171" font-weight="700">V &lt; N</tspan>  ·  Cấm <tspan font-weight="700">PARTIAL</tspan> khi có <tspan fill="#F87171" font-weight="700">P0/P1 fail</tspan>  ·  Cấm <tspan fill="#F87171" font-weight="700">A &gt; D</tspan> (tự động hóa vượt thiết kế)!</text>
+  <text x="72" y="396" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">Nếu V = 16/18 (còn 2 case blocked/unverified) và 0 P0/P1 fail → Verdict trung thực là READY WITH RISKS kèm danh sách rủi ro tồn đọng.</text>
+
+  <!-- Section 3: 6 CLI Commands of qa-gate.mjs -->
+  <text x="48" y="446" fill="#34D399" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1">2. SÁU LỆNH THỰC THI CỦA scripts/qa-gate.mjs (21/21 AUTOMATED TESTS TRONG scripts/qa-gate.test.mjs)</text>
+
+  <rect x="48" y="462" width="352" height="86" rx="10" fill="#172033" stroke="#38BDF8"/>
+  <text x="64" y="486" fill="#38BDF8" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">1. check-routing</text>
+  <text x="64" y="508" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">Xác minh toàn vẹn cấu trúc 5 Agents ·</text>
+  <text x="64" y="528" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">4 Stages · 12 Skills &amp; model tiers.</text>
+
+  <rect x="424" y="462" width="352" height="86" rx="10" fill="#172033" stroke="#10B981"/>
+  <text x="440" y="486" fill="#34D399" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">2. audit-ticket &lt;dir&gt;</text>
+  <text x="440" y="508" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">Kiểm toán thư mục ticket thật: file 01/02/03,</text>
+  <text x="440" y="528" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">tệp evidence trên đĩa, JSONL &amp; coverage.</text>
+
+  <rect x="800" y="462" width="352" height="86" rx="10" fill="#172033" stroke="#EF4444"/>
+  <text x="816" y="486" fill="#FCA5A5" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">3. check-separation</text>
+  <text x="816" y="508" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">Chặn tuyệt đối SELF_REVIEW khi phiên</text>
+  <text x="816" y="528" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">producer và verifier trùng nhau.</text>
+
+  <rect x="48" y="566" width="352" height="86" rx="10" fill="#172033" stroke="#A78BFA"/>
+  <text x="64" y="590" fill="#C4B5FD" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">4. check-coverage</text>
+  <text x="64" y="612" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">Kiểm định bất biến D/N · A/N · V/N · VA/A</text>
+  <text x="64" y="632" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">và tính hợp lệ của Verdict phát hành.</text>
+
+  <rect x="424" y="566" width="352" height="86" rx="10" fill="#172033" stroke="#F59E0B"/>
+  <text x="440" y="590" fill="#FBBF24" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">5. check-knowledge</text>
+  <text x="440" y="612" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">Quét ngày hết hạn (Expiry) trong</text>
+  <text x="440" y="632" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">KNOWLEDGE.md chống trí nhớ lỗi thời.</text>
+
+  <rect x="800" y="566" width="352" height="86" rx="10" fill="#172033" stroke="#EC4899"/>
+  <text x="816" y="590" fill="#F472B6" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">6. export-csv</text>
+  <text x="816" y="612" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">Xuất test case Markdown ra CSV Excel/Sheets</text>
+  <text x="816" y="632" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">đã lọc Markdown &amp; chống Formula Injection.</text>
+</svg>

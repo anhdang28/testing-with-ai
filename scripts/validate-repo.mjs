@@ -52,6 +52,7 @@ const errors = [];
 const warnings = [];
 let mdCount = 0;
 let htmlCount = 0;
+let svgCount = 0;
 let linkCount = 0;
 let mermaidCount = 0;
 let jsonCount = 0;
@@ -64,12 +65,23 @@ for (const filePath of walkFiles(ROOT)) {
   const isSelf = relativePath === 'scripts/validate-repo.mjs';
   const content = fs.readFileSync(filePath, 'utf8');
 
-  if (!isSelf && ['.md', '.html', '.mjs', '.js', '.json', '.yml', '.yaml', '.sh', '.txt'].includes(ext)) {
+  if (!isSelf && ['.md', '.html', '.mjs', '.js', '.json', '.yml', '.yaml', '.sh', '.txt', '.svg'].includes(ext)) {
     for (const rule of FORBIDDEN_PATTERNS) {
       const match = content.match(rule.regex);
       if (match) {
         errors.push(`[SANITIZE] ${relativePath}: matched ${rule.label} ("${match[0]}")`);
       }
+    }
+  }
+
+  if (ext === '.svg') {
+    svgCount++;
+    const trimmed = content.trim();
+    if (!trimmed.startsWith('<svg') || !trimmed.endsWith('</svg>')) {
+      errors.push(`[SVG] ${relativePath}: SVG must start with <svg and end with </svg>`);
+    }
+    if (/<script\b/i.test(trimmed)) {
+      errors.push(`[SVG] ${relativePath}: embedded <script> tag is forbidden`);
     }
   }
 
@@ -198,6 +210,7 @@ for (const filePath of walkFiles(ROOT)) {
 console.log('=== testing-with-ai Repository Validation Summary ===');
 console.log(`Markdown files checked : ${mdCount}`);
 console.log(`HTML artifacts checked : ${htmlCount}`);
+console.log(`SVG visual maps checked: ${svgCount}`);
 console.log(`Relative links checked : ${linkCount}`);
 console.log(`Mermaid diagrams found : ${mermaidCount}`);
 console.log(`JSON files validated   : ${jsonCount}`);

@@ -1,5 +1,7 @@
 # Hướng Dẫn Cài Đặt Nhanh — Claude Code, OpenAI Codex & Google Antigravity
 
+![Bản đồ 12 Modular Skills và Cài đặt Cross-Tool 1 Lệnh](../assets/map-04-twelve-modular-skills-and-cross-tool.svg)
+
 > [!TIP]
 > Toàn bộ 5 Agents ([`../agents/`](../agents/qa-chief.md)), 12 Modular Skills ([`../skills/`](../skills/run-ticket/SKILL.md)), Hiến pháp [`../RULES.md`](../RULES.md) và bộ CLI [`../scripts/qa-gate.mjs`](../scripts/qa-gate.mjs) + [`../scripts/init-workspace.mjs`](../scripts/init-workspace.mjs) đều **độc lập với nhà cung cấp AI (Vendor-Neutral)**.
 

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="title-t4 desc-t4">
+  <title id="title-t4">Bản đồ 12 Modular Skills và Cài đặt Cross-Tool 1 Lệnh (Claude Code, Codex, Antigravity)</title>
+  <desc id="desc-t4">Phân nhóm 12 Modular Skills và kiến trúc cài đặt dùng chung RULES.md cho Claude Code, OpenAI Codex và Google Antigravity bằng init-workspace.mjs.</desc>
+  <defs>
+    <linearGradient id="bg-t4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D1F"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <marker id="arrow-t4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="680" rx="18" fill="url(#bg-t4)"/>
+  <rect x="0" y="0" width="1200" height="6" rx="3" fill="#A78BFA"/>
+
+  <!-- Header -->
+  <text x="48" y="54" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">12 MODULAR SKILLS &amp; THIẾT LẬP CROSS-TOOL 1 LỆNH (PLUG-AND-PLAY)</text>
+  <text x="48" y="80" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="14">Viết quy chuẩn 1 lần tại RULES.md + skills/ — Chạy nhất quán trên Claude Code, OpenAI Codex và Google Antigravity</text>
+
+  <!-- Section 1: 12 Skills in 4 Columns -->
+  <text x="48" y="122" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1">1. HỆ SINH THÁI 12 MODULAR SKILLS (NẠP THEO NGỮ CẢNH — PROGRESSIVE DISCLOSURE)</text>
+
+  <rect x="48" y="138" width="262" height="226" rx="12" fill="#111827" stroke="#38BDF8" stroke-width="1.4"/>
+  <text x="64" y="166" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13" font-weight="700">NHÓM 1: INTAKE &amp; DESIGN</text>
+  <text x="64" y="198" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5"><tspan fill="#38BDF8" font-weight="700">01. run-ticket</tspan></text>
+  <text x="64" y="216" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11.5">Điều phối 4 Stages + RUN.md</text>
+  <text x="64" y="248" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5"><tspan fill="#38BDF8" font-weight="700">02. spec-refinement</tspan></text>
+  <text x="64" y="266" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11.5">CONFIRMED / INFERRED / OQ</text>
+  <text x="64" y="298" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5"><tspan fill="#38BDF8" font-weight="700">03. test-case-design</tspan></text>
+  <text x="64" y="316" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11.5">EP, BVA, Decision Table &amp; CSV</text>
+
+  <rect x="328" y="138" width="262" height="226" rx="12" fill="#111827" stroke="#10B981" stroke-width="1.4"/>
+  <text x="344" y="166" fill="#34D399" font-family="system-ui, sans-serif" font-size="13" font-weight="700">NHÓM 2: EXECUTION LABS</text>
+  <text x="344" y="196" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12"><tspan fill="#34D399" font-weight="700">04. api-testing</tspan> (REST, Auth, Idemp)</text>
+  <text x="344" y="226" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12"><tspan fill="#34D399" font-weight="700">05. db-testing</tspan> (ACID, Lock, RO-*)</text>
+  <text x="344" y="256" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12"><tspan fill="#34D399" font-weight="700">06. web-e2e-testing</tspan> (Playwright)</text>
+  <text x="344" y="286" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12"><tspan fill="#34D399" font-weight="700">07. ai-system-testing</tspan> (RAG/Eval)</text>
+  <text x="344" y="330" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="11.5">Chạy song song PAR-* &amp; lưu Evidence</text>
+
+  <rect x="608" y="138" width="262" height="226" rx="12" fill="#111827" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="624" y="166" fill="#FBBF24" font-family="system-ui, sans-serif" font-size="13" font-weight="700">NHÓM 3: AUDIT &amp; DEFECTS</text>
+  <text x="624" y="198" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5"><tspan fill="#FBBF24" font-weight="700">08. pr-review-qa</tspan></text>
+  <text x="624" y="216" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11.5">Two-Pass Adversarial săn Phantom</text>
+  <text x="624" y="248" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5"><tspan fill="#FBBF24" font-weight="700">09. root-cause-debug</tspan></text>
+  <text x="624" y="266" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11.5">SRE Timeline + 2–3 giả thuyết</text>
+  <text x="624" y="298" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5"><tspan fill="#FBBF24" font-weight="700">10. bug-reporting</tspan></text>
+  <text x="624" y="316" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11.5">HTML ISTQB 11 khối + Copy Jira</text>
+
+  <rect x="888" y="138" width="264" height="226" rx="12" fill="#111827" stroke="#EC4899" stroke-width="1.4"/>
+  <text x="904" y="166" fill="#F472B6" font-family="system-ui, sans-serif" font-size="13" font-weight="700">NHÓM 4: REPORT &amp; MEMORY</text>
+  <text x="904" y="204" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5"><tspan fill="#F472B6" font-weight="700">11. test-reporting</tspan></text>
+  <text x="904" y="224" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">Screen-1 Risk-First + AI SDLC PR</text>
+  <text x="904" y="242" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">test-plan.md + qa-report.md</text>
+  <text x="904" y="280" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5"><tspan fill="#F472B6" font-weight="700">12. knowledge-debrief</tspan></text>
+  <text x="904" y="300" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">KNOWLEDGE (Expiry) + RULES +</text>
+  <text x="904" y="318" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">HISTORY + Golden Eval cập nhật</text>
+
+  <!-- Section 2: Cross-Tool Single Source of Truth -->
+  <rect x="48" y="390" width="1104" height="262" rx="14" fill="#111827" stroke="#A78BFA" stroke-width="1.4"/>
+  <text x="72" y="422" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="14" font-weight="700">2. SINGLE SOURCE OF TRUTH &amp; KHỞI TẠO WORKSPACE TRONG 1 LỆNH (docs/02-multi-tool-setup.md)</text>
+
+  <rect x="72" y="442" width="300" height="122" rx="10" fill="#172554" stroke="#38BDF8"/>
+  <text x="88" y="468" fill="#7DD3FC" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Single Source of Truth</text>
+  <text x="88" y="492" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="12">• RULES.md (Hiến pháp chung)</text>
+  <text x="88" y="514" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="12">• agents/*.md + skills/*/SKILL.md</text>
+  <text x="88" y="536" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="12">• workspace-template/ (3 file lõi)</text>
+
+  <line x1="372" y1="503" x2="412" y2="503" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow-t4)"/>
+
+  <rect x="418" y="442" width="222" height="122" rx="10" fill="#1E293B" stroke="#F59E0B"/>
+  <text x="434" y="468" fill="#FBBF24" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Claude Code</text>
+  <text x="434" y="494" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="12">CLAUDE.md</text>
+  <text x="434" y="518" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">Tự động đọc khi mở</text>
+  <text x="434" y="538" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">Hỗ trợ Subagents + MCP</text>
+
+  <rect x="658" y="442" width="222" height="122" rx="10" fill="#1E293B" stroke="#10B981"/>
+  <text x="674" y="468" fill="#34D399" font-family="system-ui, sans-serif" font-size="13" font-weight="700">OpenAI Codex</text>
+  <text x="674" y="494" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="12">AGENTS.md</text>
+  <text x="674" y="518" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">Đồng bộ ~/.codex/skills</text>
+  <text x="674" y="538" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">Hỗ trợ Multi-Agent CLI</text>
+
+  <rect x="898" y="442" width="230" height="122" rx="10" fill="#1E293B" stroke="#A78BFA"/>
+  <text x="914" y="468" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Google Antigravity</text>
+  <text x="914" y="494" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="12">GEMINI.md</text>
+  <text x="914" y="518" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">Đồng bộ ~/.gemini/skills</text>
+  <text x="914" y="538" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">Subagents + Workflows</text>
+
+  <rect x="72" y="584" width="1056" height="48" rx="8" fill="#0F172A" stroke="#10B981"/>
+  <text x="90" y="613" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="12.5">node scripts/init-workspace.mjs --project minishop --dir /tmp/qa-ws --tool antigravity</text>
+</svg>

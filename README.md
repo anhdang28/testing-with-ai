@@ -6,8 +6,11 @@
 [![Verify & Test](https://github.com/anhdang28/testing-with-ai/actions/workflows/verify.yml/badge.svg)](https://github.com/anhdang28/testing-with-ai/actions/workflows/verify.yml)
 ![ISTQB Alignment](https://img.shields.io/badge/ISTQB-CTFL_v4.0.1_%2B_CT--GenAI_v1.1-2563EB)
 ![QA Agent Kit](https://img.shields.io/badge/QA_Agent_Kit-5_Agents_%7C_4_Stages_%7C_12_Skills-7C3AED)
+![Visual Maps](https://img.shields.io/badge/Visual_Maps-Hero_%2B_5_SVG_Maps-0D9488)
 ![Cross Tool](https://img.shields.io/badge/Tools-Claude_Code_%7C_Codex_%7C_Antigravity-0EA5E9)
 ![Node.js 22+](https://img.shields.io/badge/Gate_CLI-Node.js_22%2B_Zero_Deps-2EAD33)
+
+![Testing with AI Multi-Agent QA Engineering, Independent Verification and Quality Gate Banner](./assets/hero-testing-with-ai-banner.jpg)
 
 ---
 
@@ -18,6 +21,20 @@ Trong thực tế áp dụng AI cho kiểm thử phần mềm, có hai bài toá
 - **Testing AI Systems ([anhdang28/AI-testing](https://github.com/anhdang28/AI-testing)):** Giáo trình ôn thi **ISTQB CT-AI v2.0** (7 chương, 2 đề thi thử 40 câu), kiểm thử hệ thống ML/LLM/RAG (Red Teaming, Metamorphic Testing, Drift) và dự án E2E Demo SQLite.
 
 Repo **`testing-with-ai`** được thiết kế **tinh gọn, cắm-là-chạy (plug-and-play)** để mọi QA team có thể clone về, mở slide demo 15 phút cho team, và áp dụng ngay trong sprint hiện tại.
+
+---
+
+## Bản đồ Kiến trúc & Hình ảnh Minh họa (Visual Maps)
+
+![Bản đồ 5 Core Agents, 4 Stages và 3 Human Gates](./assets/map-01-five-agents-and-four-stages-flow.svg)
+
+| Bản đồ trực quan (`assets/`) | Phạm vi minh họa | Xem trực tiếp trong tài liệu |
+| :--- | :--- | :--- |
+| **[map-01-five-agents-and-four-stages-flow.svg](./assets/map-01-five-agents-and-four-stages-flow.svg)** | **5 Core Agents** (`Heavy`/`Standard`/`Light`), **4 Stages (`Fast-Track` vs `Full`)** & **3 Human Gates** | [README.md](./README.md) · [RULES.md](./RULES.md) |
+| **[map-02-separation-of-duties-and-anti-bias.svg](./assets/map-02-separation-of-duties-and-anti-bias.svg)** | Chống **Self-Review Bias & Phantom Tests** bằng phiên cô lập `qa-verifier` + Bug Confirmation Gate | [docs/01-testing-with-ai-principles.md](./docs/01-testing-with-ai-principles.md) |
+| **[map-03-honest-metrics-and-qa-gate-cli.svg](./assets/map-03-honest-metrics-and-qa-gate-cli.svg)** | 4 tỷ lệ trung thực **`D/N · A/N · V/N · VA/A`**, luật khóa Verdict & **6 lệnh `scripts/qa-gate.mjs`** | [docs/01-testing-with-ai-principles.md](./docs/01-testing-with-ai-principles.md) |
+| **[map-04-twelve-modular-skills-and-cross-tool.svg](./assets/map-04-twelve-modular-skills-and-cross-tool.svg)** | Hệ sinh thái **12 Modular Skills** (4 nhóm) & cài đặt **Cross-Tool 1 lệnh** (Claude Code · Codex · Antigravity) | [docs/02-multi-tool-setup.md](./docs/02-multi-tool-setup.md) |
+| **[map-05-testing-with-ai-best-practices-and-interview.svg](./assets/map-05-testing-with-ai-best-practices-and-interview.svg)** | **10 Best Practices**, **Top 20 Câu hỏi Phỏng vấn Testing with AI (3 cấp độ)** & ranh giới `testing-with-ai` vs `AI-testing` | [docs/03-best-practices-and-interview-qa.md](./docs/03-best-practices-and-interview-qa.md) |
 
 ---
 
@@ -88,6 +105,7 @@ flowchart TD
 | **[skills/bug-reporting/references/istqb-bug-report-template.html](./skills/bug-reporting/references/istqb-bug-report-template.html)** | **Mẫu HTML Bug Report chuẩn ISTQB CTFL v4.0.1** mở trực tiếp trên trình duyệt (đủ 11 khối, RCA, Evidence Gallery, nút Copy Jira) |
 | **[docs/01-testing-with-ai-principles.md](./docs/01-testing-with-ai-principles.md)** | 7 nguyên lý cốt lõi của Testing with AI theo **ISTQB CT-GenAI v1.1** (chống Hallucination, Automation Bias, Phantom Tests) |
 | **[docs/02-multi-tool-setup.md](./docs/02-multi-tool-setup.md)** | Hướng dẫn cài đặt 1 lệnh với `scripts/init-workspace.mjs` cho **Claude Code (`CLAUDE.md`)**, **OpenAI Codex (`AGENTS.md`)**, và **Google Antigravity (`GEMINI.md`)** |
+| **[docs/03-best-practices-and-interview-qa.md](./docs/03-best-practices-and-interview-qa.md)** | **10 Best Practices Testing with AI (Do vs Don't)** & **Top 20 Câu hỏi Phỏng vấn AI-Assisted QA Engineering** (3 cấp độ kèm dẫn chứng code thật từ `qa-gate.mjs`) |
 | **[RULES.md](./RULES.md)** | Hiến pháp vận hành tinh gọn (Single Source of Truth) dùng chung cho mọi công cụ AI |
 | **[workspace-template/](./workspace-template/PROJECT.md)** | Bộ khung tinh gọn 3 file lõi (`PROJECT.md`, `KNOWLEDGE.md`, `LOG.md` + `TICKET-TEMPLATE.md`), khởi tạo 1 lệnh bằng `init-workspace.mjs` |
 

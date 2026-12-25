@@ -1,5 +1,9 @@
 # 7 Nguyên Lý Cốt Lõi Của Testing with AI (ISTQB CT-GenAI v1.1 + CTFL v4.0.1)
 
+![Bản đồ Separation of Duties chống Self-Review Bias và Phantom Tests](../assets/map-02-separation-of-duties-and-anti-bias.svg)
+
+![Bản đồ Hệ Chỉ số Honest Coverage và 6 Lệnh qa-gate.mjs CLI](../assets/map-03-honest-metrics-and-qa-gate-cli.svg)
+
 > [!IMPORTANT]
 > **Testing with AI** không phải là "nhờ chatbot sinh ra 500 test case càng nhanh càng tốt". Mục tiêu của **QA Engineer** là dùng AI để **tăng chiều sâu phân tích, rút ngắn thời gian thực thi lặp lại**, nhưng vẫn giữ vững kỷ luật kiểm thử độc lập và ngăn chặn tuyệt đối hiện tượng **"xanh giả" (False Greens)**.
 

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="title-t5 desc-t5">
+  <title id="title-t5">Bản đồ Best Practices Testing with AI (ISTQB CT-GenAI) và Top 20 Câu Hỏi Phỏng Vấn</title>
+  <desc id="desc-t5">Tổng hợp 10 Best Practices dùng AI trong kiểm thử phần mềm, 20 câu hỏi phỏng vấn 3 cấp độ và phân biệt Testing with AI với Testing AI Systems.</desc>
+  <defs>
+    <linearGradient id="bg-t5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D1F"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="680" rx="18" fill="url(#bg-t5)"/>
+  <rect x="0" y="0" width="1200" height="6" rx="3" fill="#10B981"/>
+
+  <!-- Header -->
+  <text x="48" y="54" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">BEST PRACTICES TESTING WITH AI &amp; TOP 20 INTERVIEW Q&amp;A (Ch.03)</text>
+  <text x="48" y="80" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="14">Bản đồ trả lời phỏng vấn AI-Assisted QA Engineering có dẫn chứng thật từ qa-gate.mjs, 5 Agents, 12 Skills &amp; Slide Demo 15p</text>
+
+  <!-- Left: 3 Tiers of 20 Interview Questions -->
+  <rect x="48" y="106" width="540" height="400" rx="14" fill="#111827" stroke="#A78BFA" stroke-width="1.5"/>
+  <text x="72" y="138" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="14" font-weight="700">1. TOP 20 CÂU HỎI PHỎNG VẤN TESTING WITH AI (Ch.03)</text>
+
+  <rect x="72" y="156" width="492" height="96" rx="10" fill="#172033" stroke="#38BDF8"/>
+  <text x="88" y="180" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">Cấp 1 — Tư duy &amp; Rủi ro GenAI (Q1 – Q7)</text>
+  <text x="88" y="202" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Testing with AI vs Testing AI Systems (CT-GenAI vs CT-AI)</text>
+  <text x="88" y="222" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Chống Hallucination, Automation Bias &amp; Phantom Tests</text>
+  <text x="88" y="240" fill="#7DD3FC" font-family="system-ui, sans-serif" font-size="11">• Bảo mật PII/Source Code &amp; Nguyên tắc Không đoán Expected</text>
+
+  <rect x="72" y="268" width="492" height="104" rx="10" fill="#172033" stroke="#10B981"/>
+  <text x="88" y="292" fill="#34D399" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">Cấp 2 — Kiến trúc Multi-Agent &amp; Skills (Q8 – Q14)</text>
+  <text x="88" y="314" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Tại sao chia 5 Agents + Model Tiers (Heavy / Standard / Light)?</text>
+  <text x="88" y="334" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Phiên cô lập qa-verifier &amp; Bug Confirmation Gate chống spam Jira</text>
+  <text x="88" y="354" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="11">• Progressive Disclosure Skills + Knowledge Expiry chống quên ngữ cảnh</text>
+
+  <rect x="72" y="388" width="492" height="98" rx="10" fill="#172033" stroke="#F59E0B"/>
+  <text x="88" y="412" fill="#FBBF24" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">Cấp 3 — Lead / Staff QA Governance &amp; ROI (Q15 – Q20)</text>
+  <text x="88" y="434" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Đo ROI thật bằng Honest Coverage (D/N · A/N · V/N · VA/A)</text>
+  <text x="88" y="454" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Cưỡng chế bằng qa-gate.mjs CLI (không tin lời hứa bằng prompt!)</text>
+  <text x="88" y="472" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="11">• Thuyết phục Team Dev &amp; Manager áp dụng trong 15 phút (Slide Deck)</text>
+
+  <!-- Right: Clear Boundary Comparison -->
+  <rect x="612" y="106" width="540" height="400" rx="14" fill="#111827" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="636" y="138" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="14" font-weight="700">2. PHÂN BIỆT 2 BÀI TOÁN AI TRONG QA (CÂU HỎI SỐ 1!)</text>
+
+  <rect x="636" y="158" width="492" height="148" rx="10" fill="#172554" stroke="#38BDF8"/>
+  <text x="652" y="184" fill="#7DD3FC" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Testing WITH AI (Repo này: testing-with-ai)</text>
+  <text x="652" y="208" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="12">• Dùng AI làm trợ lý &amp; đội agent giúp QA kiểm thử phần mềm nhanh hơn.</text>
+  <text x="652" y="230" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="12">• Chuẩn tham chiếu: ISTQB CTFL v4.0.1 + ISTQB CT-GenAI v1.1.</text>
+  <text x="652" y="252" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="12">• Trọng tâm: Separation of Duties, Human Gates, qa-gate.mjs, HTML Bug.</text>
+  <text x="652" y="284" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="11.5">Ví dụ: Dùng 5 Agents kiểm thử ticket Checkout MiniShop.</text>
+
+  <rect x="636" y="324" width="492" height="162" rx="10" fill="#0B2219" stroke="#10B981"/>
+  <text x="652" y="350" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Testing AI SYSTEMS (Repo song hành: AI-testing)</text>
+  <text x="652" y="374" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="12">• Đối tượng bị kiểm thử (SUT) chính là mô hình ML / Chatbot LLM / RAG.</text>
+  <text x="652" y="396" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="12">• Chuẩn tham chiếu: ISTQB CT-AI v2.0 + ISO/IEC 25059 + EU AI Act.</text>
+  <text x="652" y="418" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="12">• Trọng tâm: Golden Evals, Groundedness, Prompt Injection, Drift, Bias.</text>
+  <text x="652" y="440" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="12">• Oracle phi tất định (Non-deterministic) + Metamorphic Testing.</text>
+  <text x="652" y="468" fill="#34D399" font-family="system-ui, sans-serif" font-size="11.5">Ví dụ: Kiểm thử chatbot MiniShop SupportBot không bịa chính sách hoàn tiền.</text>
+
+  <!-- Bottom: 10 Best Practices Highlight -->
+  <rect x="48" y="530" width="1104" height="122" rx="14" fill="#0F172A" stroke="#10B981" stroke-width="1.4"/>
+  <text x="72" y="560" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">BỘ CÔNG CỤ CHỨNG MINH THỰC TẾ KHI DEMO / PHỎNG VẤN (100% CHẠY ĐƯỢC NGAY):</text>
+  <text x="72" y="590" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="12.5">1. Mở Slide 15p (<tspan fill="#38BDF8">docs/demo-15min-slides.html</tspan> / PDF)  ·  2. Chạy <tspan fill="#34D399" font-weight="700">npm test</tspan> (Validator + 21/21 Gate CLI Tests)</text>
+  <text x="72" y="618" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12.5">3. Mở mẫu HTML ISTQB Bug Report (<tspan fill="#FBBF24">istqb-bug-report-template.html</tspan>)  ·  4. Chạy 1 lệnh <tspan fill="#C4B5FD">init-workspace.mjs</tspan></text>
+</svg>

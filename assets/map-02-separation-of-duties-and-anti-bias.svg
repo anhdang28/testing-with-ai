@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="title-t2 desc-t2">
+  <title id="title-t2">Bản đồ Separation of Duties: Chống Self-Review Bias, Phantom Tests và Spam Bug Giả</title>
+  <desc id="desc-t2">So sánh 1 Agent tự làm tự chấm gây xanh giả với kiến trúc tách phiên cô lập giữa qa-executor, qa-reviewer-debugger và qa-verifier.</desc>
+  <defs>
+    <linearGradient id="bg-t2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D1F"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <marker id="arrow-t2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="680" rx="18" fill="url(#bg-t2)"/>
+  <rect x="0" y="0" width="1200" height="6" rx="3" fill="#EF4444"/>
+
+  <!-- Header -->
+  <text x="48" y="54" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">SEPARATION OF DUTIES — CHỐNG SELF-REVIEW BIAS &amp; PHANTOM TESTS</text>
+  <text x="48" y="80" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="14">Vì sao một AI Agent không bao giờ được vừa viết/chạy test vừa tự ký "100% PASSED" — và cách qa-gate.mjs chặn cứng lỗi này</text>
+
+  <!-- Left: Single Agent Self-Review Failure -->
+  <rect x="48" y="108" width="538" height="368" rx="14" fill="#1F1215" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="72" y="140" fill="#FCA5A5" font-family="system-ui, sans-serif" font-size="14.5" font-weight="700">✗ ANTI-PATTERN: 1 AGENT TỰ LÀM — TỰ CHẤM</text>
+
+  <rect x="72" y="160" width="490" height="170" rx="10" fill="#0F172A" stroke="#7F1D1D"/>
+  <text x="88" y="188" fill="#F87171" font-family="system-ui, sans-serif" font-size="13" font-weight="700">4 Căn bệnh kinh điển khi dùng 1 Agent duy nhất:</text>
+  <text x="88" y="218" fill="#FEE2E2" font-family="system-ui, sans-serif" font-size="12">1. <tspan font-weight="700">Phantom Tests:</tspan> Viết test có try/catch nuốt lỗi hoặc chỉ assert 200 OK.</text>
+  <text x="88" y="246" fill="#FEE2E2" font-family="system-ui, sans-serif" font-size="12">2. <tspan font-weight="700">Self-Review Bias:</tspan> Tin vào tóm tắt của chính mình thay vì đọc log gốc.</text>
+  <text x="88" y="274" fill="#FEE2E2" font-family="system-ui, sans-serif" font-size="12">3. <tspan font-weight="700">Suy diễn Expected:</tspan> Không rõ spec nhưng tự bịa rồi chấm PASS.</text>
+  <text x="88" y="302" fill="#FEE2E2" font-family="system-ui, sans-serif" font-size="12">4. <tspan font-weight="700">Early Cleanup:</tspan> Xóa dữ liệu trước khi ai kịp đối chứng bằng chứng.</text>
+
+  <rect x="72" y="348" width="490" height="104" rx="10" fill="#450A0A" stroke="#DC2626"/>
+  <text x="88" y="376" fill="#FECACA" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">Hậu quả thực tế khi mang lên Production:</text>
+  <text x="88" y="402" fill="#FEE2E2" font-family="system-ui, sans-serif" font-size="12">• Báo cáo ghi đẹp "18/18 PASSED" nhưng thực tế có 4 case chưa chạy.</text>
+  <text x="88" y="426" fill="#FEE2E2" font-family="system-ui, sans-serif" font-size="12">• Spam 5 Jira bug giả làm team Dev mất niềm tin vào AI QA.</text>
+
+  <!-- Right: Isolated Verification Architecture -->
+  <rect x="614" y="108" width="538" height="368" rx="14" fill="#0B2219" stroke="#10B981" stroke-width="1.5"/>
+  <text x="638" y="140" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="14.5" font-weight="700">✓ KIẾN TRÚC PHÂN TÁCH 3 VAI TRÒ TRONG REPO</text>
+
+  <rect x="638" y="160" width="490" height="80" rx="10" fill="#0F172A" stroke="#38BDF8"/>
+  <text x="654" y="184" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">Layer 1 — qa-executor (Session A · Producer)</text>
+  <text x="654" y="206" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">Chạy test, ghi raw evidence (response, DB query, trace) theo Case ID.</text>
+  <text x="654" y="226" fill="#7DD3FC" font-family="system-ui, sans-serif" font-size="11.5">CHỈ được đổi Layer-1 Exec Status — CẤM tự khóa Verdict!</text>
+
+  <rect x="638" y="254" width="490" height="80" rx="10" fill="#0F172A" stroke="#F59E0B"/>
+  <text x="654" y="278" fill="#FBBF24" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">Bug Confirmation — qa-reviewer-debugger (Strict Read-Only)</text>
+  <text x="654" y="300" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">Độc lập bác bỏ/xác nhận CONFIRMED Product Bug vs Test/Env bug.</text>
+  <text x="654" y="320" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="11.5">Chỉ xuất BUG-XX.html &amp; xin Human Jira Gate khi đã xác nhận thật!</text>
+
+  <rect x="638" y="348" width="490" height="104" rx="10" fill="#064E3B" fill-opacity="0.6" stroke="#10B981"/>
+  <text x="654" y="374" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">Layer 2 — qa-verifier (Session B CÔ LẬP · Strict Read-Only)</text>
+  <text x="654" y="398" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="11.5">• Phiên riêng biệt (producerSession !== verifierSession).</text>
+  <text x="654" y="418" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="11.5">• Đọc thẳng file evidence trên đĩa, kiểm chéo với Spec/Contract.</text>
+  <text x="654" y="438" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="11.5">• Khóa Layer-2 Verify Status &amp; Verdict cuối cùng.</text>
+
+  <!-- Bottom: Executable Gate Proof -->
+  <rect x="48" y="498" width="1104" height="154" rx="14" fill="#111827" stroke="#A78BFA" stroke-width="1.4"/>
+  <text x="72" y="528" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="14" font-weight="700">CƯỠNG CHẾ BẰNG CODE THẬT — KHÔNG DỰA VÀO LỜI HỨA PROMPT (scripts/qa-gate.mjs)</text>
+  <rect x="72" y="546" width="1056" height="44" rx="8" fill="#0F172A" stroke="#4C1D95"/>
+  <text x="90" y="573" fill="#6EE7B7" font-family="ui-monospace, monospace" font-size="12">node scripts/qa-gate.mjs check-separation --producer-session sess-exec-204 --verifier-session sess-verify-204</text>
+  <text x="72" y="618" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="12">• Nếu <tspan fill="#FCA5A5" font-weight="700">producerSession === verifierSession</tspan> hoặc <tspan fill="#FCA5A5" font-weight="700">producerAgent === verifierAgent</tspan> → Gate trả exit code != 0 (<tspan fill="#F87171" font-weight="700">SELF_REVIEW BLOCKED</tspan>).</text>
+  <text x="72" y="640" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11.5">Kiểm chứng tự động trong scripts/qa-gate.test.mjs (21/21 tests chạy xanh local &amp; GitHub Actions CI).</text>
+</svg>

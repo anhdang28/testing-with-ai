@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="title-t1 desc-t1">
+  <title id="title-t1">Bản đồ 5 Core Agents, 4 Stages (Fast-Track vs Full) và 3 Human Gates trong Testing with AI</title>
+  <desc id="desc-t1">Kiến trúc 5 Core Agents phân tầng Heavy/Standard/Light cùng quy trình 4 Stage và 3 Human Gates chống ảo giác và tự làm tự chấm.</desc>
+  <defs>
+    <linearGradient id="bg-t1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D1F"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <linearGradient id="bar-t1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <marker id="arrow-t1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="680" rx="18" fill="url(#bg-t1)"/>
+  <rect x="0" y="0" width="1200" height="6" rx="3" fill="url(#bar-t1)"/>
+
+  <!-- Header -->
+  <text x="48" y="54" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="25" font-weight="700">KIẾN TRÚC 5 CORE AGENTS · 4 STAGES &amp; 3 HUMAN GATES</text>
+  <text x="48" y="80" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="14">Tổ chức AI thành đội ngũ QA có kỷ luật — Phân quyền chặt, Model Tier tối ưu chi phí, con người giữ quyền quyết định cuối</text>
+  <rect x="920" y="34" width="232" height="34" rx="17" fill="#4C1D95" fill-opacity="0.55" stroke="#A78BFA" stroke-width="1.2"/>
+  <text x="1036" y="56" text-anchor="middle" fill="#DDD6FE" font-family="system-ui, sans-serif" font-size="13" font-weight="600">ISTQB CTFL + CT-GenAI v1.1</text>
+
+  <!-- Section 1: 5 Core Agents -->
+  <text x="48" y="122" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1">1. NĂM CORE AGENTS VỚI QUYỀN HẠN &amp; MODEL TIER TÁCH BIỆT (./agents/)</text>
+
+  <rect x="48" y="138" width="208" height="202" rx="12" fill="#111827" stroke="#A78BFA" stroke-width="1.5"/>
+  <text x="64" y="164" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">1. qa-chief</text>
+  <rect x="64" y="174" width="84" height="22" rx="6" fill="#4C1D95"/>
+  <text x="106" y="189" text-anchor="middle" fill="#EDE9FE" font-family="system-ui, sans-serif" font-size="11" font-weight="700">HEAVY TIER</text>
+  <text x="64" y="218" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Điều phối &amp; Step 0 Intake</text>
+  <text x="64" y="238" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Triage OPEN QUESTION</text>
+  <text x="64" y="258" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Chọn Fast-Track vs Full</text>
+  <text x="64" y="278" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Giữ 3 Human Gates</text>
+  <text x="64" y="322" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">Role: Orchestrator</text>
+
+  <rect x="272" y="138" width="208" height="202" rx="12" fill="#111827" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="288" y="164" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">2. qa-executor</text>
+  <rect x="288" y="174" width="104" height="22" rx="6" fill="#0369A1"/>
+  <text x="340" y="189" text-anchor="middle" fill="#E0F2FE" font-family="system-ui, sans-serif" font-size="11" font-weight="700">STANDARD TIER</text>
+  <text x="288" y="218" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Thiết kế test ISTQB + CSV</text>
+  <text x="288" y="238" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Chạy PAR-* / SERIAL-SHARED</text>
+  <text x="288" y="258" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Lưu Raw Evidence trên đĩa</text>
+  <text x="288" y="278" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Xuất HTML Bug Report</text>
+  <text x="288" y="322" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">Role: Producer (Layer-1)</text>
+
+  <rect x="496" y="138" width="208" height="202" rx="12" fill="#111827" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="512" y="164" fill="#FBBF24" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">3. qa-reviewer</text>
+  <rect x="512" y="174" width="84" height="22" rx="6" fill="#92400E"/>
+  <text x="554" y="189" text-anchor="middle" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="11" font-weight="700">HEAVY TIER</text>
+  <text x="512" y="218" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Strict Read-Only Advisor</text>
+  <text x="512" y="238" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Xác nhận Bug thật vs giả</text>
+  <text x="512" y="258" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Adversarial PR Review</text>
+  <text x="512" y="278" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• SRE Multi-Hypothesis RCA</text>
+  <text x="512" y="322" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">Role: Debugger-Advisor</text>
+
+  <rect x="720" y="138" width="208" height="202" rx="12" fill="#0B2219" stroke="#10B981" stroke-width="1.6"/>
+  <text x="736" y="164" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">4. qa-verifier</text>
+  <rect x="736" y="174" width="114" height="22" rx="6" fill="#065F46"/>
+  <text x="793" y="189" text-anchor="middle" fill="#D1FAE5" font-family="system-ui, sans-serif" font-size="11" font-weight="700">ISOLATED READ</text>
+  <text x="736" y="218" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="11.5">• Phiên CÔ LẬP tuyệt đối</text>
+  <text x="736" y="238" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="11.5">• Đọc thẳng evidence gốc</text>
+  <text x="736" y="258" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="11.5">• Khóa Layer-2 Verify Status</text>
+  <text x="736" y="278" fill="#ECFDF5" font-family="system-ui, sans-serif" font-size="11.5">• Chốt D/N · A/N · V/N · VA/A</text>
+  <text x="736" y="322" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="11">Role: Independent Checker</text>
+
+  <rect x="944" y="138" width="208" height="202" rx="12" fill="#111827" stroke="#EC4899" stroke-width="1.5"/>
+  <text x="960" y="164" fill="#F472B6" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">5. qa-reporter</text>
+  <rect x="960" y="174" width="108" height="22" rx="6" fill="#831843"/>
+  <text x="1014" y="189" text-anchor="middle" fill="#FCE7F3" font-family="system-ui, sans-serif" font-size="11" font-weight="700">LIGHT / ZERO SH</text>
+  <text x="960" y="218" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• ZERO shell / DB / connector</text>
+  <text x="960" y="238" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Báo cáo Screen-1 Risk-First</text>
+  <text x="960" y="258" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Draft PR AI SDLC 6 điểm</text>
+  <text x="960" y="278" fill="#E2E8F0" font-family="system-ui, sans-serif" font-size="11.5">• Stage 04 Knowledge Debrief</text>
+  <text x="960" y="322" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="11">Role: Communicator</text>
+
+  <!-- Section 2: 4 Stages + 3 Human Gates -->
+  <text x="48" y="382" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="1">2. VÒNG ĐỜI 4 STAGES (FAST-TRACK ~70% TICKETS VS FULL MODE) &amp; 3 HUMAN GATES</text>
+
+  <rect x="48" y="398" width="248" height="148" rx="12" fill="#172033" stroke="#38BDF8" stroke-width="1.4"/>
+  <text x="64" y="424" fill="#38BDF8" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">STAGE 01 · ANALYZE &amp; DESIGN</text>
+  <text x="64" y="446" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">Spec Refinement + Test CSV</text>
+  <text x="64" y="468" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">Gắn CONFIRMED / OPEN QUESTION</text>
+  <rect x="64" y="492" width="216" height="38" rx="8" fill="#78350F" fill-opacity="0.65" stroke="#F59E0B"/>
+  <text x="172" y="516" text-anchor="middle" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">HUMAN GATE 1: Duyệt Scope &amp; OQ</text>
+
+  <line x1="296" y1="472" x2="328" y2="472" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow-t1)"/>
+
+  <rect x="334" y="398" width="248" height="148" rx="12" fill="#172033" stroke="#10B981" stroke-width="1.4"/>
+  <text x="350" y="424" fill="#34D399" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">STAGE 02 · EXECUTE &amp; AUDIT</text>
+  <text x="350" y="446" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">Chạy PAR-* / SERIAL-SHARED</text>
+  <text x="350" y="468" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">Lưu Raw Evidence (chưa dọn sớm!)</text>
+  <rect x="350" y="492" width="216" height="38" rx="8" fill="#1E293B" stroke="#F59E0B"/>
+  <text x="458" y="516" text-anchor="middle" fill="#FDE68A" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">On FAIL → Bug Confirmation Gate</text>
+
+  <line x1="582" y1="472" x2="614" y2="472" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow-t1)"/>
+
+  <rect x="620" y="398" width="248" height="148" rx="12" fill="#0B2219" stroke="#10B981" stroke-width="1.5"/>
+  <text x="636" y="424" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">STAGE 03 · VERIFY &amp; REPORT</text>
+  <text x="636" y="446" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">Isolated Verifier → Reporter</text>
+  <text x="636" y="468" fill="#D1FAE5" font-family="system-ui, sans-serif" font-size="11.5">Khóa Verdict + Honest Metrics</text>
+  <rect x="636" y="492" width="216" height="38" rx="8" fill="#78350F" fill-opacity="0.65" stroke="#F59E0B"/>
+  <text x="744" y="516" text-anchor="middle" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">HUMAN GATE 2: Sign-Off &amp; Cleanup</text>
+
+  <line x1="868" y1="472" x2="900" y2="472" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow-t1)"/>
+
+  <rect x="906" y="398" width="246" height="148" rx="12" fill="#172033" stroke="#A78BFA" stroke-width="1.4"/>
+  <text x="922" y="424" fill="#C4B5FD" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700">STAGE 04 · DEBRIEF (FULL)</text>
+  <text x="922" y="446" fill="#F8FAFC" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600">Cập nhật Trí nhớ Dài hạn</text>
+  <text x="922" y="468" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="11.5">KNOWLEDGE (Expiry) + RULES + Eval</text>
+  <rect x="922" y="492" width="214" height="38" rx="8" fill="#78350F" fill-opacity="0.65" stroke="#F59E0B"/>
+  <text x="1029" y="516" text-anchor="middle" fill="#FEF3C7" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700">HUMAN GATE 3: Duyệt Knowledge</text>
+
+  <!-- Footer -->
+  <rect x="48" y="572" width="1104" height="80" rx="12" fill="#0F172A" stroke="#334155"/>
+  <text x="72" y="602" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="13" font-weight="700">NGUYÊN TẮC VÀNG KHI CHẠY FAST-TRACK VS FULL MODE:</text>
+  <text x="72" y="628" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="12.5">• <tspan fill="#38BDF8" font-weight="700">Fast-Track (~70% tickets thường):</tspan> Gộp gọn bước hành chính nhưng VẪN BẮT BUỘC giữ Independent Verifier &amp; Raw Evidence.</text>
+</svg>
